@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ENG Test">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>ENG Daily Test</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2329; --muted:#6b7480; --line:#e3e6ea;
+          --blue:#0a66c2; --ok:#1a7f37; --okbg:#e8f5ec; --bad:#c62828; --badbg:#fdecec; --warn:#9a6700; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--card); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+  .wrap { max-width:880px; margin:0 auto; padding:0 20px; }
+  .top { display:flex; align-items:center; justify-content:space-between; padding:14px 0 6px; gap:16px; }
+  h1 { font-size:22px; margin:0; }
+  .overall { font-size:14px; color:var(--muted); white-space:nowrap; }
+  nav { display:flex; gap:4px; overflow-x:auto; }
+  nav button { border:0; background:none; padding:10px 14px; font:inherit; font-size:15px; color:var(--muted); cursor:pointer; border-bottom:3px solid transparent; white-space:nowrap; }
+  nav button.on { color:var(--blue); border-bottom-color:var(--blue); font-weight:600; }
+  main { padding:20px 0 60px; }
+  h2 { font-size:20px; margin:28px 0 4px; display:flex; align-items:center; gap:10px; }
+  .badge { font-size:12px; font-weight:600; background:#eef1f4; color:var(--muted); border-radius:999px; padding:2px 9px; }
+  .badge.full { background:var(--okbg); color:var(--ok); }
+  .hint { color:var(--muted); font-size:14px; margin:0 0 12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin:10px 0; }
+  .card.ok { border-color:#9fd5ae; background:#fbfefc; }
+  .card.bad { border-color:#f1b3b3; }
+  .q { font-weight:600; margin-bottom:8px; }
+  .num { color:var(--muted); font-weight:400; margin-right:4px; }
+  .opts { display:flex; flex-wrap:wrap; gap:8px; }
+  button.opt, button.btn { font:inherit; font-size:15px; border:1px solid var(--line); background:#fff; border-radius:8px; padding:7px 12px; cursor:pointer; }
+  button.opt:hover, button.btn:hover { border-color:var(--blue); }
+  button.opt.right { background:var(--okbg); border-color:var(--ok); color:var(--ok); font-weight:600; }
+  button.opt.wrong { background:var(--badbg); border-color:var(--bad); color:var(--bad); }
+  button.primary { background:var(--blue); border-color:var(--blue); color:#fff; }
+  button.rec { background:#fff4f4; border-color:#f1b3b3; color:var(--bad); }
+  button.rec.live { background:var(--bad); color:#fff; }
+  button:disabled { opacity:.5; cursor:default; }
+  .row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:6px 0; }
+  input[type=text], textarea, select { font:inherit; font-size:15px; border:1px solid var(--line); border-radius:8px; padding:7px 10px; background:#fff; }
+  input[type=text] { min-width:140px; }
+  input.wide, textarea { width:100%; }
+  input.okf { border-color:var(--ok); background:var(--okbg); }
+  input.badf { border-color:var(--bad); background:var(--badbg); }
+  .fb { margin-top:8px; font-size:14px; }
+  .fb.ok { color:var(--ok); }
+  .fb.bad { color:var(--bad); }
+  .explain { color:var(--muted); font-size:14px; margin-top:6px; }
+  .diff span { padding:1px 3px; border-radius:4px; margin-right:2px; }
+  .diff .hit { background:var(--okbg); color:var(--ok); }
+  .diff .miss { background:var(--badbg); color:var(--bad); text-decoration:underline dotted; }
+  .diff .extra { color:var(--warn); text-decoration:line-through; }
+  .bank { display:flex; flex-wrap:wrap; gap:6px; padding:10px; background:#eef1f4; border-radius:8px; margin-bottom:8px; }
+  .bank.sticky { position:sticky; top:96px; z-index:4; box-shadow:0 2px 6px rgba(0,0,0,.08); }
+  .chip { font-size:14px; background:#fff; border:1px solid var(--line); border-radius:999px; padding:3px 10px; cursor:pointer; }
+  .chip.used { opacity:.4; }
+  .chip.on { background:var(--okbg); border-color:var(--ok); color:var(--ok); }
+  table.match { width:100%; border-collapse:collapse; }
+  table.match td { vertical-align:top; padding:6px 8px; border-bottom:1px solid var(--line); }
+  .meanings li { margin:4px 0; font-size:14px; }
+  .match-grid { display:grid; grid-template-columns: minmax(220px, 2fr) 3fr; gap:16px; align-items:start; }
+  .match-grid .meanings { margin:0; padding-left:22px; position:sticky; top:110px; }
+  @media (max-width: 700px) { .match-grid { grid-template-columns: 1fr; } .match-grid .meanings { position:static; } }
+  .heard { font-size:14px; background:#f3f5f8; border-radius:8px; padding:8px 10px; margin-top:8px; min-height:1.5em; }
+  .heard i { color:var(--muted); }
+  .timer { font-variant-numeric:tabular-nums; font-weight:600; color:var(--bad); min-width:3ch; }
+  .stress { font-family: ui-monospace, Menlo, monospace; color:var(--blue); }
+  .phrase { color:var(--blue); font-weight:600; }
+  .bar { height:8px; background:#eef1f4; border-radius:99px; overflow:hidden; flex:1; }
+  .bar > div { height:100%; background:var(--ok); }
+  .res-row { display:flex; align-items:center; gap:12px; margin:6px 0; }
+  .res-row .label { width:230px; }
+  .note { font-size:13px; color:var(--muted); background:#fff8e6; border:1px solid #f3dfa6; border-radius:8px; padding:8px 12px; margin:10px 0; }
+  .hidden { display:none; }
+  .flash .front { font-size:20px; margin:8px 0 12px; }
+  .flash .front.zh { font-size:30px; }
+  .frames { font-size:30px; margin:8px 0; }
+  .counter { font-size:13px; color:var(--muted); }
+  .answer { margin-top:6px; }
+  .opts.col { flex-direction:column; align-items:stretch; }
+  button.opt.block { text-align:left; }
+  nav a.switch { margin-left:auto; align-self:center; font-size:14px; color:var(--blue); text-decoration:none; white-space:nowrap; padding:0 6px; }
+  .phrase.big { font-size:22px; }
+  .zh-small { font-size:13px; color:var(--muted); }
+  .stats { display:flex; gap:28px; flex-wrap:wrap; margin-bottom:12px; }
+  .stats div { display:flex; flex-direction:column; font-size:13px; color:var(--muted); }
+  .stats b { font-size:26px; color:var(--ink); }
+  .forecast { display:flex; gap:10px; align-items:flex-end; margin:6px 0 4px; }
+  .fc { text-align:center; font-size:13px; width:44px; }
+  .fcbar { height:60px; background:#eef1f4; border-radius:6px; display:flex; align-items:flex-end; overflow:hidden; }
+  .fcbar > div { width:100%; background:var(--blue); }
+  table.words th { text-align:left; font-size:13px; color:var(--muted); padding:6px 8px; }
+  details summary { cursor:pointer; color:var(--blue); font-size:14px; }
+
+  .card.big { padding:22px 24px; }
+  .flip { min-height:170px; border:2px solid var(--line); border-radius:14px; background:#fbfcfd; padding:26px; cursor:pointer;
+          display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; margin:10px 0; }
+  .flip:hover { border-color:var(--blue); }
+  .flip.back { background:#f3f8fe; border-color:#bcd6f5; cursor:default; }
+  .flip .face { font-size:20px; max-width:640px; }
+  .flip .hint { margin-top:14px; }
+  /* Test 1 word card (layout from the user's "test examples.pptx") */
+  .wcard { min-height:220px; border:2px solid #ff2a00; border-radius:28px; background:#fff; padding:28px; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .wcard .word, .wcard .whead { white-space:pre-line; }  /* a cell with several lines shows them as lines */
+  .wcard .word { font-size:34px; color:var(--ink); cursor:pointer; border-radius:10px; padding:2px 10px; }
+  .wcard .word:hover { background:#f2f4f7; }
+  .wcard .spk { font-size:20px; opacity:.55; }
+  .wcard .word.zh { cursor:default; } .wcard .word.zh:hover { background:none; }
+  .wcard .wans { font-size:22px; font-weight:600; cursor:pointer; }
+  .wcard .wans .spk { font-size:16px; }
+  .wcard .sense:has(.wans) { margin-bottom:12px; }
+  .wcard.back { border-color:#92d050; cursor:default; align-items:stretch; justify-content:flex-start; }
+  .wcard .sense { margin:0 0 16px; font-size:18px; line-height:1.45; }
+  .wcard .sense:last-child { margin-bottom:0; }
+  .wcard .wpos { color:var(--muted); }
+  .wcard .wzh { color:#8a8f96; font-size:16px; }
+  .wcard .wex { font-style:italic; }
+  .wcard .wuse { color:#7030a0; }
+  .wcard .wnote { color:var(--muted); font-size:14px; }
+  .wcard .whead { font-size:20px; font-weight:700; margin-bottom:14px; text-align:center; }
+  .wcard .zhfront { font-size:28px; text-align:center; line-height:1.5; }
+  .wcard .fhint { margin-top:12px; font-size:18px; color:#8a6d1d; background:#fff8e1; border-radius:10px; padding:4px 12px;
+    font-family:ui-monospace, Menlo, monospace; letter-spacing:1px; }
+  .wcard.back .enback { font-size:26px; text-align:center; cursor:pointer; line-height:1.45; }
+  .wcard.back .zhsub { color:#8a8f96; font-size:16px; text-align:center; margin-top:10px; }
+  .wcard.back .wnote { text-align:center; margin-top:8px; }
+  .wcard .wpic { max-width:100%; max-height:340px; border-radius:12px; object-fit:contain; }
+  .wcard .wpic.small { max-height:200px; align-self:center; }
+  .wcard .whead.pic { cursor:pointer; font-size:40px; margin:40px 0 8px; }
+  .wcard .credit { font-size:11px; color:#9aa0a6; text-align:center; margin-top:10px; }
+  .wcard .ipa { font-size:30px; text-align:center; margin:4px 0 12px; font-family:"Lucida Sans Unicode","Arial Unicode MS",sans-serif; }
+  .wcard .row.center { justify-content:center; }
+  .wcard.back .wnote { text-align:center; }
+  .wcard.sp { cursor:default; min-height:0; padding:14px 22px; border-radius:18px; }
+  .sp-meaning { font-size:20px; line-height:1.6; text-align:left; align-self:stretch; }
+  .sp-zh { font-size:22px; }
+  .sp-row { margin-top:10px; }
+  .sp-input { font-size:22px; letter-spacing:1px; }
+  .sp-diff { font-size:24px; letter-spacing:2px; font-family:ui-monospace, Menlo, monospace; margin:6px 0; }
+  .sp-ok { color:#196b24; } .sp-extra { color:#ff0000; text-decoration:line-through; } .sp-miss { color:#d97706; text-decoration:underline; font-weight:700; }
+  .sp-answer { font-size:22px; font-weight:700; cursor:pointer; }
+  .wcard.gq { cursor:default; min-height:160px; }
+  .wcard.ear { min-height:0; padding:14px 20px; flex-direction:row; gap:16px; cursor:default; border-radius:18px; }
+  .wcard.ear .row { margin:0; } .wcard.ear .hint { margin:0; }
+  .ear-icon { font-size:30px; }
+  .ear-res { align-items:center; gap:14px; margin-top:10px; flex-wrap:wrap; }
+  .ear-res .fb { margin:0; } .ear-res .gfull { margin:0; font-size:18px; }
+  .wcard.ear ~ .eopts { margin-top:10px; }
+  .eopts { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+  .eopt { font-size:17px; padding:12px 14px; text-align:left; line-height:1.4; }
+  .eopt.right { background:#e6f4ea; border-color:#196b24; color:#196b24; font-weight:700; }
+  .eopt.wrong { background:#fde8e8; border-color:#ff0000; color:#c00; text-decoration:line-through; }
+  .gtopic { color:var(--muted); font-size:14px; align-self:flex-start; }
+  .gsent { font-size:22px; line-height:1.5; margin-top:16px; text-align:center; }
+  .gopts { flex-wrap:wrap; justify-content:center; margin-top:14px; }
+  .gopt { font-size:17px; padding:9px 16px; }
+  .gopt.right { background:#e6f4ea; border-color:#196b24; color:#196b24; font-weight:700; }
+  .gopt.wrong { background:#fde8e8; border-color:#ff0000; color:#c00; text-decoration:line-through; }
+  .gfull { font-size:19px; margin:10px 0 4px; cursor:pointer; }
+  .gcount { color:var(--muted); margin-top:10px; }
+  table.gtable { border-collapse:collapse; align-self:center; font-size:18px; }
+  table.gtable td { padding:6px 14px; border-bottom:1px solid var(--line); text-align:left; }
+  td.gword { font-weight:700; cursor:pointer; white-space:nowrap; }
+  table.mlog td { vertical-align:top; } td.bad-ans { color:#c00; text-decoration:line-through; }
+  .mynote-box { align-self:stretch; margin-top:16px; }
+  textarea.mynote { width:100%; box-sizing:border-box; font:inherit; font-size:15px; border:1px dashed #c9ced6; border-radius:10px;
+    padding:8px 10px; background:#fffdf5; resize:vertical; cursor:text; }
+  textarea.mynote:focus { outline:none; border-color:#e0b84f; background:#fff9e6; }
+  .wrate { display:flex; justify-content:space-between; margin-top:14px; }
+  .wrate.hidden { display:none; }
+  .wrate button { font:inherit; font-size:18px; color:#fff; border:0; border-radius:14px; padding:14px 34px; min-width:150px; cursor:pointer; }
+  .wrate .wrem { background:#196b24; } .wrate .wfor { background:#ff0000; }
+  .wrate button:hover { filter:brightness(1.1); }
+  .preview { background:#fff3cd; border-bottom:1px solid #f3dfa6; text-align:center; font-size:13px; padding:4px; }
+  .head { font-size:28px; font-weight:700; color:var(--blue); }
+  .pos { color:var(--muted); font-size:.85em; }
+  .head.small { font-size:18px; margin-bottom:6px; }
+  ol.senses { text-align:left; margin:6px 0; padding-left:24px; } ol.senses.one { list-style:none; padding-left:0; }
+  ol.senses li { margin:6px 0; }
+  .zh-big { font-size:22px; }
+  .say { font-size:22px; margin:10px 0 14px; padding:14px 16px; background:#f3f5f8; border-radius:10px; }
+  button.btn.good { background:var(--okbg); border-color:var(--ok); color:var(--ok); font-weight:600; }
+  button.btn.bad { background:var(--badbg); border-color:var(--bad); color:var(--bad); }
+  button.btn.link { border:0; color:var(--muted); background:none; }
+  .row.end { justify-content:flex-end; margin-top:14px; }
+  .sessions { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:12px; }
+  .card.session.done { opacity:.7; }
+  .note.small { font-size:13px; padding:6px 10px; }
+  .session-head { display:flex; flex-direction:column; gap:2px; padding-bottom:10px; margin-bottom:10px; border-bottom:1px solid var(--line); }
+  .session-head b { font-size:18px; }
+  table.words { width:100%; border-collapse:collapse; } table.words td, table.words th { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); font-size:14px; }
+  table.words th { color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="top"><h1>ENG Daily Test</h1><div class="overall" id="overall"></div></div>
+    <nav id="tabs"></nav>
+  </div>
+</header>
+<main class="wrap" id="main"></main>
+<script type="text/plain" id="app">
+// Generated by tools/vocab/build_daily.py from daily_template.html. Words come from the vocabulary book entries.
+const DATA = PACK.data;
+const NEAR = PACK.near;  // near-synonym pairs, never each other's wrong option (tools/vocab/auto_near.py)
+const GROUPS = PACK.groups;  // Test 6 · Word groups: [{id, topic, note, words: [keys], items: [{answer, sentence, form, why}]}]
+const NO_ZH = PACK.noZh;  // 例句 without a Chinese translation (no Test 2 card until one is added)
+const BUILT = PACK.built;  // when the laptop built this test
+const APP = "71ea0d7900";  // version of this page's code (the iPhone app warns when the test file was made by newer code)
+const MOBILE = true;  // true in the iPhone app: the words come from the test file made on the laptop (window.PACK)
+const SPEECH_FIX_RAW = PACK.speechFix;
+const LET = "ABCDEFGHIJKLMNOP";
+// ---------- helpers ----------
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const k of kids.flat()) if (k != null) e.append(k instanceof Node ? k : String(k));
+  return e;
+}
+const SHORT = [[/\bit's been\b/g, "it has been"], [/\bi've\b/g, "i have"], [/\bwe've\b/g, "we have"], [/\byou've\b/g, "you have"],
+  [/\bi'm\b/g, "i am"], [/\byou're\b/g, "you are"], [/\bwe're\b/g, "we are"], [/\bthey're\b/g, "they are"],
+  [/\bit's\b/g, "it is"], [/\bthat's\b/g, "that is"], [/\bwhat's\b/g, "what is"], [/\blet's\b/g, "let us"],
+  [/\bcan't\b/g, "cannot"], [/\bcan not\b/g, "cannot"], [/\bdon't\b/g, "do not"], [/\bdoesn't\b/g, "does not"],
+  [/\bwasn't\b/g, "was not"], [/\bisn't\b/g, "is not"], [/\bwon't\b/g, "will not"], [/\bi'll\b/g, "i will"],
+  [/\bgonna\b/g, "going to"], [/\bwanna\b/g, "want to"], [/\bgotta\b/g, "got to"], [/\bp\.?\s?s\.?\s?a\b/g, "psa"]];
+const expand = s => SHORT.reduce((t, [re, to]) => t.replace(re, to), s);
+const norm = s => expand(s.toLowerCase().replace(/[’‘`]/g, "'")).replace(/'/g, "")
+                    .replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+const words = s => norm(s).split(" ").filter(Boolean);
+const stripParen = s => s.replace(/\s*\([^)]*\)/g, "");
+
+function diff(expected, got, eq = (x, y) => x === y) {  // word-level LCS
+  const a = words(expected), b = words(got), n = a.length, m = b.length;
+  const L = Array.from({length: n + 1}, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    L[i][j] = eq(a[i], b[j]) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out = []; let i = 0, j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && eq(a[i], b[j])) { out.push(["hit", a[i]]); i++; j++; }
+    else if (j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])) { out.push(["extra", b[j]]); j++; }
+    else { out.push(["miss", a[i]]); i++; }
+  }
+  return {score: n ? L[0][0] / n : 0, extras: out.filter(x => x[0] === "extra").length,
+          node: el("div", {class: "diff"}, out.map(([c, w]) => el("span", {class: c}, w)))};
+}
+
+const FUNC = new Set(["in", "the", "to", "up", "with", "at", "by", "of", "on", "nor", "this", "it", "i", "a", "an"]);
+function phraseRe(form) {
+  let t = words(form);
+  while (t.length > 1 && ["be", "a", "an", "the"].includes(t[0])) t = t.slice(1);
+  const parts = t.map(w => FUNC.has(w) ? w : w + "\\w*");
+  return new RegExp("\\b" + parts.join("(?:\\s+\\w+){0,2}\\s+") + "\\b");
+}
+const usesPhrase = (text, forms) => forms.some(f => phraseRe(f).test(norm(text)));
+
+// Speech recognition often mishears non-native speakers by a letter or a sound, so spoken
+// answers are matched by spelling distance and a rough sound key, not exact text.
+function lev(a, b) {
+  const m = a.length, n = b.length, d = Array.from({length: m + 1}, (_, i) => [i, ...new Array(n).fill(0)]);
+  for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[m][n];
+}
+const sim = (a, b) => 1 - lev(a, b) / Math.max(a.length, b.length, 1);
+const soundKey = w => w.replace(/ph/g, "f").replace(/v/g, "b").replace(/ck|q/g, "k").replace(/c(?=[eiy])/g, "s").replace(/c/g, "k")
+  .replace(/z/g, "s").replace(/x/g, "ks").replace(/(.)\1+/g, "$1").replace(/(?!^)[aeiouyhw]/g, "");
+function tokClose(t, h) {
+  if (t === h) return true;
+  if (h.length >= 4 && t.length >= 4 && (h.startsWith(t) || t.startsWith(h))) return true;  // cultivated / cultivate
+  if (t.length <= 4) return t.length >= 3 && Math.abs(t.length - h.length) <= 1 && soundKey(t) === soundKey(h);  // off/of, here/hear
+  if (sim(t, h) >= 0.7) return true;
+  if (h.length > t.length && sim(t, h.slice(0, t.length + 1)) >= 0.8) return true;
+  return t.length >= 5 && soundKey(t) === soundKey(h);
+}
+const OPTIONAL = new Set(["the", "a", "an", "it", "this", "to", "of", "i", "be", "nor"]);
+function hears(texts, forms) {  // -> {ok, exact, heard}
+  texts = texts.filter(Boolean);
+  if (texts.some(t => usesPhrase(t, forms))) return {ok: true, exact: true};
+  for (const text of texts) {
+    const H = words(text);
+    for (const f of forms) {
+      const T = words(f).filter(t => !OPTIONAL.has(t));  // articles etc. may be missing; particles (up, in, at...) may not
+      if (!T.length) continue;
+      for (let i = 0; i < H.length; i++) {
+        let k = i, start = -1, end = -1, ok = true;
+        for (const t of T) {
+          let found = -1;
+          for (let j = k; j < Math.min(H.length, k + 4); j++) {
+            if (tokClose(t, H[j])) { found = end = j; break; }
+            if (j + 1 < H.length && tokClose(t, H[j] + H[j + 1])) { found = end = j + 1; break; }  // "orchestra ate"
+          }
+          if (found < 0 || (start >= 0 && found - k > 3)) { ok = false; break; }
+          if (start < 0) start = found;
+          k = found + 1;
+        }
+        if (ok) return {ok: true, exact: false, heard: H.slice(start, end + 1).join(" ")};
+      }
+    }
+  }
+  return {ok: false};
+}
+function heardMsg(res, phrase) {
+  return res.exact ? "✓ You used “" + phrase + "”."
+    : "✓ Close enough: I heard “" + res.heard + "” for “" + phrase + "”. Listen back to check your pronunciation.";
+}
+const SR_LANGS = [["en-US", "US English"], ["en-GB", "UK English"], ["en-AU", "Australian English"], ["en-IN", "Indian English"]];
+let srLang = localStorage.getItem("eng-sr-lang") || "en-US";
+const langPicker = () => el("label", {class: "row"}, "Speech recognition accent: ",
+  el("select", {onchange: e => { srLang = e.target.value; localStorage.setItem("eng-sr-lang", srLang); }},
+    SR_LANGS.map(([v, n]) => el("option", {value: v, selected: v === srLang}, n))),
+  el("span", {class: "explain"}, "If it often mishears you, try another one."));
+
+
+// ---------- recorder + speech recognition ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const FILE_MODE = location.protocol === "file:";
+let sharedMic = null;  // file:// only: keep one mic stream so Chrome asks once per page, not per recording
+async function getMic() {
+  if (FILE_MODE) {
+    if (!sharedMic || !sharedMic.active) sharedMic = await navigator.mediaDevices.getUserMedia({audio: true});
+    return sharedMic;
+  }
+  return navigator.mediaDevices.getUserMedia({audio: true});
+}
+function recorder({seconds, onResult, label = "🎙 Record"}) {
+  const btn = el("button", {class: "btn rec"}, label);
+  const timer = el("span", {class: "timer"});
+  const heard = el("div", {class: "heard"}, el("i", {}, SR ? "What I heard will appear here." : "Speech check needs Chrome or Edge. Recording still works."));
+  const back = el("div");
+  let mr, stream, rec, tick, finalText = "", live = false, srDone, segs = [];
+
+  async function start() {
+    try { stream = await getMic(); }
+    catch (e) { heard.replaceChildren(el("i", {}, "Microphone blocked. Allow microphone access in the browser and try again.")); return; }
+    live = true; finalText = ""; segs = []; btn.classList.add("live"); btn.textContent = "■ Stop";
+    back.replaceChildren(); heard.replaceChildren(el("i", {}, "Listening…"));
+    const chunks = [];
+    mr = new MediaRecorder(stream);
+    mr.ondataavailable = e => chunks.push(e.data);
+    mr.onstop = () => back.replaceChildren(el("audio", {controls: true, src: URL.createObjectURL(new Blob(chunks, {type: mr.mimeType}))}));
+    mr.start();
+    srDone = Promise.resolve();
+    if (SR) {
+      rec = new SR(); rec.lang = srLang; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 5;
+      let resolve; srDone = new Promise(r => resolve = r);
+      rec.onresult = e => {
+        let interim = "";
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          if (e.results[i].isFinal) { finalText += e.results[i][0].transcript + " "; segs.push([...e.results[i]].map(a => a.transcript)); }
+          else interim += e.results[i][0].transcript;
+        }
+        heard.replaceChildren(finalText, el("i", {}, interim));
+      };
+      rec.onerror = e => { if (e.error === "not-allowed" || e.error === "network" || e.error === "service-not-allowed")
+        heard.replaceChildren(el("i", {}, "Speech check isn't available here (" + e.error + "). Your recording still works: listen back and use the self-check.")); };
+      rec.onend = () => { if (live) { try { rec.start(); } catch (_) {} } else resolve(); };
+      rec.start();
+    }
+    let left = seconds; timer.textContent = left + "s";
+    tick = setInterval(() => { left--; timer.textContent = left + "s"; if (left <= 0) stop(); }, 1000);
+  }
+  async function stop() {
+    if (!live) return;
+    live = false; clearInterval(tick); timer.textContent = "";
+    btn.classList.remove("live"); btn.textContent = label;
+    mr.stop(); if (!FILE_MODE) stream.getTracks().forEach(t => t.stop());
+    if (rec) rec.stop();
+    await Promise.race([srDone, new Promise(r => setTimeout(r, 2500))]);
+    if (SR && !finalText.trim() && heard.textContent === "Listening…") heard.replaceChildren(el("i", {}, "I didn't catch anything. Speak a little louder or closer to the mic."));
+    // Other guesses: the top transcript with one sentence swapped for an alternative.
+    const top = segs.map(a => a[0]), alts = [top.join(" ")];
+    segs.forEach((a, i) => a.slice(1).forEach(x => alts.push(top.map((t, k) => k === i ? x : t).join(" "))));
+    onResult && onResult(finalText.trim(), alts);
+  }
+  btn.onclick = () => live ? stop() : start();
+  return {node: el("div", {}, el("div", {class: "row"}, btn, timer), heard, back), start};
+}
+
+
+// ---------- forgetting curve (Ebbinghaus review days) ----------
+// The curve is fixed to the date the word was added: reviews 1, 2, 4, 7, 15 and 30 days after it. A late review counts
+// for every curve date it missed (the next review is the next curve date after today). After the 30-day review the word
+// is "mastered": checked every 60 days. Forgetting does not move the curve: it adds one extra review 2 days later.
+const OFFSETS = [1, 2, 4, 7, 15, 30], MASTERED_EVERY = 60, EXTRA_AFTER = 2;
+const STAGE_NAME = s => s < OFFSETS.length ? "day " + OFFSETS[s] + " review" : "mastered";
+const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const parse = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return ymd(d); };
+const today = () => ymd(new Date());
+const later = (a, b) => a > b ? a : b;
+const nice = s => parse(s).toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric"});
+
+const SKEY = "eng-curve-v1", DKEY = "eng-day-v1";
+let curve = JSON.parse(localStorage.getItem(SKEY) || "{}");  // entry key -> {v: 2, stage, curveDue, extra, due, passes, fails, history}
+let day = JSON.parse(localStorage.getItem(DKEY) || "null");   // today's item results: {date, results: {itemId: true/false}}
+if (!day || day.date !== today()) day = {date: today(), results: {}};
+// A renamed headword keeps its progress (DATA[i].aliases = former headwords).
+for (const e of DATA) for (const old of e.aliases || []) {
+  if (curve[old] && !curve[e.key]) { curve[e.key] = curve[old]; delete curve[old]; }
+  for (const id of Object.keys(day.results)) if (id.startsWith(old + "|")) { day.results[e.key + id.slice(old.length)] = day.results[id]; delete day.results[id]; }
+}
+// A word finished today by the old test design (record without v: 2) is not done for today in the new design:
+// drop that day's entry so Test 1/Test 2 still ask it today. Earlier days are kept.
+for (const [k, st] of Object.entries(curve)) if (st.v !== 2 && st.history && st.history.length && st.history[st.history.length - 1].date === today()) {
+  const h = st.history.slice(0, -1);
+  if (h.length) curve[k] = {history: h, passes: h.filter(x => x.ok).length, fails: h.filter(x => !x.ok).length}; else delete curve[k];
+  for (const id of Object.keys(day.results)) if (id.startsWith(k + "|") && !/\|(F|E\|)/.test(id.slice(k.length))) delete day.results[id];
+}
+const saveCurve = () => localStorage.setItem(SKEY, JSON.stringify(curve));
+const saveDay = () => localStorage.setItem(DKEY, JSON.stringify(day));
+
+function curveAfter(e, t) {  // the next curve review after day t: {stage, date}
+  const k = OFFSETS.findIndex(o => addDays(e.added, o) > t);
+  return k >= 0 ? {stage: k, date: addDays(e.added, OFFSETS[k])} : {stage: OFFSETS.length, date: addDays(t, MASTERED_EVERY)};
+}
+const earliest = (...ds) => ds.filter(Boolean).sort()[0] || null;
+// One-time catch-up (user's choice, 2026-11-07) for reviews missed while the new test was being built: a word whose
+// review covered 2+ missed curve dates gets (missed - 1) more reviews, each 2 days after the previous review.
+// Any review (normal, extra or catch-up) counts toward it. Decided once per word (st.catchup), never again.
+const CATCHUP_GAP = 2;
+const missedBetween = (e, from, to) => OFFSETS.filter(o => { const d = addDays(e.added, o); return d > from && d < to; }).length;
+const catchupFor = n => n >= 2 ? n - 1 : 0;
+function stateOf(e) {
+  const st = curve[e.key];
+  let s;
+  if (st && st.v === 2) s = st;
+  else {
+    const last = st && st.history.length ? st.history[st.history.length - 1] : null;  // progress saved by the old design
+    const c = last ? curveAfter(e, last.date) : {stage: 0, date: addDays(e.added, OFFSETS[0])};
+    const extra = last && !last.ok ? addDays(last.date, EXTRA_AFTER) : null;
+    s = {v: 2, stage: c.stage, curveDue: c.date, extra, due: earliest(c.date, extra),
+         passes: st ? st.passes : 0, fails: st ? st.fails : 0, history: st ? st.history : []};
+  }
+  if (s.catchup === undefined && s.history.length) {  // reviewed before the catch-up rule existed: decide it from history
+    const h = s.history, L = h[h.length - 1].date, prev = h.length > 1 ? h[h.length - 2].date : e.added;
+    const n = catchupFor(missedBetween(e, prev, L)), catchDue = n ? addDays(L, CATCHUP_GAP) : null;
+    s = {...s, catchup: n, catchDue, due: earliest(s.due, catchDue)};
+  }
+  return s;
+}
+function finish(e, ok, t = today()) {  // a word's result for the day t
+  const st = {...stateOf(e)}, c = curveAfter(e, t);
+  if (st.catchup === undefined) st.catchup = catchupFor(missedBetween(e, st.history.length ? st.history[st.history.length - 1].date : e.added, t));
+  else if (st.catchup > 0) st.catchup--;
+  st.history = [...st.history, {date: t, ok}];
+  if (ok) st.passes++; else st.fails++;
+  st.stage = c.stage; st.curveDue = c.date;
+  st.extra = ok ? (st.extra && st.extra > t ? st.extra : null) : addDays(t, EXTRA_AFTER);  // a pending extra review stays
+  st.catchDue = st.catchup > 0 ? addDays(t, CATCHUP_GAP) : null;
+  st.due = earliest(st.curveDue, st.extra, st.catchDue); st.ts = Date.now();
+  curve[e.key] = st; saveCurve();
+}
+const nextStep = st => st.extra && st.extra === st.due ? "extra review" : st.catchDue && st.catchDue === st.due && st.curveDue !== st.due ? "catch-up review" : STAGE_NAME(st.stage);
+const isDue = e => stateOf(e).due <= today();
+
+// ---------- today's items ----------
+// Word: 1a one card per meaning, 1b one card (all meanings), 1c one card (all Chinese labels).
+// From the Excel notes: a meaning without English is tested in Chinese only; gray Chinese = test the English, not the Chinese.
+const hasEn = s => !!s.def, hasZh = s => !!s.zh && !s.zh_gray;
+// Listening: one example per meaning. Speaking: the word + one example per meaning. Examples rotate on each review.
+const clean = s => s.replace(/^\.\.\.\s*/, "").replace(/\s*\.\.\.$/, "").trim();
+function itemsFor(e) {  // Test 1: one word card. Test 2: one card per example (例句) that has a Chinese translation.
+  const items = [{id: e.key + "|F", kind: "F", e}];
+  // A 中翻英 card that is one whole sentence also gets a Test 2 card: its Chinese -> the sentence.
+  const one = e.zh2en && e.senses.length === 1 && e.senses[0].answer;
+  if (e.spell) items.push({id: e.key + "|SP", kind: "SP", e});  // checkpoint 拼写: Test 3 spelling
+  if (ipaOf(e).length) items.push({id: e.key + "|PR", kind: "PR", e});  // pronunciation in the pos cell: Test 4
+  if (e.picture) items.push({id: e.key + "|PI", kind: "PI", e});  // checkpoint 用图片测试 + a photo: Test 5
+  if (meaningOf(e)) items.push({id: e.key + "|LS", kind: "LS", e});  // Test 7: hear it, pick its meaning (every word)
+  if (one && /[.?!]$/.test(one.trim())) items.push({id: e.key + "|E|s", kind: "E", e, s: e.senses[0], text: one.trim(), zh: e.headword});
+  e.senses.forEach((s, i) => s.examples.forEach((x, j) => { const zh = (s.examples_zh || [])[j];
+    if (zh) items.push({id: e.key + "|E|" + i + "|" + j, kind: "E", e, s, text: clean(x), zh}); }));
+  if (!e.skip || !e.skip.length) return items;
+  // tests the user switched off for this word (tools/vocab/test_exclusions.json); its Test 6 question then counts
+  // as one of its reviews, so the word still moves along its memory curve
+  return [...items.filter(it => !e.skip.includes(it.kind)),
+          ...GROUPS.flatMap(g => groupItems(g).filter(it => it.kind === "GA" && it.e === e))];
+}
+function itemsForOld(e) {  // the previous tests (1a/1b/1c, listening, speaking), kept for Test 2
+  const n = stateOf(e).passes + stateOf(e).fails, items = [];
+  e.senses.forEach((s, i) => { if (hasEn(s)) items.push({id: e.key + "|1a|" + i, kind: "1a", e, s, i}); });
+  if (e.senses.some(hasEn)) items.push({id: e.key + "|1b", kind: "1b", e});
+  if (e.senses.some(hasZh)) items.push({id: e.key + "|1c", kind: "1c", e});
+  e.senses.forEach((s, i) => { if (s.examples.length) items.push({id: e.key + "|L|" + i, kind: "L", e, text: clean(s.examples[n % s.examples.length])}); });
+  items.push({id: e.key + "|S|w", kind: "S", e, text: e.say, word: true});
+  e.senses.forEach((s, i) => { if (s.examples.length) items.push({id: e.key + "|S|" + i, kind: "S", e, text: clean(s.examples[(n + 1) % s.examples.length])}); });
+  return items;
+}
+const SESSION_OF = {LS: "ear", GA: "group", GB: "group", F: "flip", E: "say", SP: "spell", PR: "pron", PI: "pic", "1a": "1a", "1b": "1b", "1c": "1c", L: "listen", S: "speak"};
+// Subtests in the order shown on the Today page: [id, title, what to do]
+const SESSIONS = [
+  ["flip", "Test 1 · Word cards", "You see a word or phrase. Recall its meanings, Chinese and how to use it, then flip the card and be honest: remember or forget."],
+  ["say", "Test 2 · Say it in English", "You see a Chinese sentence. Say it in natural English, then flip the card to see how a native speaker says it."],
+  ["spell", "Test 3 · Spelling", "Listen to the word and read its meaning, then type how it is spelled. Every letter counts."],
+  ["pron", "Test 4 · Pronunciation", "Read the word aloud, then flip the card to see its pronunciation and hear it."],
+  ["pic", "Test 5 · Pictures", "Look at the picture and say the English word, then flip the card to check."],
+  ["group", "Test 6 · Word groups", "Words about the same topic: pick the word that fits each situation, then recall the whole group on one card."],
+  ["ear", "Test 7 · Listening", "Listen to a word or phrase (no text on screen) and pick what it means."],
+];
+const SESSIONS_OLD = [
+  ["1a", "1a · Meaning → word", "You see a meaning. Say the word or phrase in your head, then flip the card to check."],
+  ["1b", "1b · Word → English meanings", "You see a word or phrase. Recall all its English meanings, then flip to check."],
+  ["1c", "1c · Word → 中文", "You see a word or phrase. Recall its Chinese meanings, then flip to check."],
+  ["listen", "2 · Listening", "Click Play, listen to the sentence, and type exactly what you hear."],
+  ["speak", "3 · Speaking", "Read the word or sentence aloud. The page checks what it hears."],
+];
+const SESSION_INFO = Object.fromEntries(SESSIONS.map(([id, t, d]) => [id, {title: t, how: d}]));
+const ORDER = {LS: 7, GA: 5, GB: 6, F: 0, E: 1, SP: 2, PR: 3, PI: 4, "1a": 0, "1b": 1, "1c": 2, L: 3, S: 4};
+const finished = e => { const st = curve[e.key]; return st && st.history.length && st.history[st.history.length - 1].date === today(); };
+// Test 2 rule (user, 2026-11-12): a forgotten sentence comes back ALONE 2 days later. It does not give the word an
+// extra review, so the word's other sentences and cards are not repeated because of it. sent = {itemId: due date}.
+const SENT_KEY = SKEY + "-sent";
+let sent = JSON.parse(localStorage.getItem(SENT_KEY) || "{}");
+const saveSent = () => localStorage.setItem(SENT_KEY, JSON.stringify(sent));
+// When a sentence retest or a note last changed ("s:<id>" / "n:<id>" -> ms), so merging the iPhone and laptop records keeps the newer one.
+const STAMP_KEY = SKEY + "-stamps";
+let stamps = JSON.parse(localStorage.getItem(STAMP_KEY) || "{}");
+const stamp = k => { stamps[k] = Date.now(); localStorage.setItem(STAMP_KEY, JSON.stringify(stamps)); };
+const sentDue = e => itemsFor(e).filter(it => it.kind === "E" && sent[it.id] && (sent[it.id] <= today() || it.id in day.results));
+const wordDue = e => isDue(e) && !finished(e);  // the whole word is reviewed today
+const dueToday = () => DATA.filter(e => isDue(e) || finished(e) || sentDue(e).length);
+const itemsToday = e => wordDue(e) ? itemsFor(e) : sentDue(e);  // otherwise only its sentences to retest
+const stillOpen = e => itemsToday(e).some(x => !(x.id in day.results));
+// Test 6: a group comes up on any day one of its words is reviewed (or its group card is due again after a forget).
+// Part A (GA): one "pick the right word" question per word; a wrong pick = forget for THAT word only.
+// Part B (GB): the group card (flip); forget = only the group card comes back in 2 days.
+const byKey = Object.fromEntries(DATA.map(e => [e.key, e]));
+function groupItems(g) {
+  const ws = g.words.map(k => byKey[k]).filter(Boolean);
+  // q.word = the card a question belongs to when the answer is not a word of its own (a hand-made group, e.g. nested → 嵌套)
+  return [...g.items.filter(q => byKey[q.word || q.answer]).map((q, i) => ({id: "G|" + g.id + "|" + q.answer, kind: "GA", g, q, e: byKey[q.word || q.answer], n: i})),
+          {id: "G|" + g.id + "|card", kind: "GB", g, e: ws[0], ws}];
+}
+const groupActive = g => g.words.some(k => byKey[k] && (wordDue(byKey[k]) || finishedToday(byKey[k]))) ||
+  (sent["G|" + g.id + "|card"] && sent["G|" + g.id + "|card"] <= today()) || groupItems(g).some(it => it.id in day.results);
+const finishedToday = e => finished(e);
+function todo(session) {  // remaining items of a session, today
+  if (session === "group")
+    return GROUPS.filter(groupActive).flatMap(groupItems).filter(it => !(it.id in day.results))
+      .sort((a, b) => GROUPS.indexOf(a.g) - GROUPS.indexOf(b.g) || ORDER[a.kind] - ORDER[b.kind] || mix(a.id) - mix(b.id));
+  return dueToday().flatMap(itemsToday)
+    .filter(it => SESSION_OF[it.kind] === session && !(it.id in day.results))
+    .sort((a, b) => ORDER[a.kind] - ORDER[b.kind] || mix(a.id) - mix(b.id));  // shuffled, but stable for the day
+}
+const mix = id => { let h = 2166136261; for (const c of id + day.date) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+function extraFor(e) {  // a forget outside the word's own review: one extra review of the word 2 days later
+  if (finished(e) || !wordDue(e)) {
+    const st = {...stateOf(e)}; st.extra = addDays(today(), EXTRA_AFTER); st.fails++; st.due = earliest(st.curveDue, st.extra, st.catchDue); st.ts = Date.now();
+    curve[e.key] = st; saveCurve();
+  } else finish(e, false);
+}
+function record(it, ok) {
+  day.results[it.id] = ok; saveDay();
+  const e = it.e;
+  if (it.kind === "GA") {  // Test 6 Part A: a wrong pick = extra review of that word
+    if (!ok) return extraFor(e);
+    if (!itemsFor(e).some(x => x.id === it.id)) return;  // counts for the word's review only when its Test 1 is switched off
+  }
+  if (it.kind === "GB") { if (ok) delete sent[it.id]; else sent[it.id] = addDays(today(), EXTRA_AFTER); stamp("s:" + it.id); saveSent(); return; }
+  if (it.kind === "E") {  // Test 2: a forgotten sentence is retested alone in 2 days; remembering it clears that
+    if (ok) delete sent[it.id]; else sent[it.id] = addDays(today(), EXTRA_AFTER);
+    stamp("s:" + it.id); saveSent();
+  }
+  if (!wordDue(e)) return;  // only a sentence retest today: the word's curve is not touched
+  if (!ok && it.kind !== "E") return finish(e, false);  // a forgotten word card: extra review of the word in 2 days
+  const all = itemsFor(e);
+  if (all.every(x => x.id in day.results))  // every card of the word answered: it passes unless a non-sentence card failed
+    finish(e, all.every(x => x.kind === "E" || day.results[x.id] === true));
+}
+
+// ---------- masking: a meaning shown on the front must not give the word away ----------
+function maskFor(e) {
+  const stems = new Set(e.headword.split(" / ").flatMap(v => words(v)).filter(t => t.length > 2 && !FUNC.has(t) && !["take", "be", "but", "and", "not", "nor"].includes(t))
+    .map(t => t.slice(0, t.length >= 6 ? 5 : t.length)));
+  const hit = w => [...stems].some(st => norm(w).startsWith(st));
+  return text => text.replace(/\([^)]*\)/g, m => m.split(/\s+/).some(hit) ? "" : m)
+    .split(/(\s+)/).map(t => t.trim() && hit(t) ? "___" : t).join("").replace(/\s{2,}/g, " ").trim();
+}
+
+// ---------- speech (the browser reads aloud) ----------
+let voice = null;
+function pickVoice() {
+  const vs = speechSynthesis.getVoices().filter(v => v.lang && v.lang.startsWith("en"));
+  voice = vs.find(v => /Samantha/.test(v.name)) || vs.find(v => v.lang === "en-US") || vs[0] || null;
+}
+if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+// Words the browser voice reads wrong (tools/vocab/speech_fixes.json): spoken with a respelling, never shown.
+const SPEECH_FIX = Object.entries(SPEECH_FIX_RAW).filter(([k]) => !k.startsWith("_"))
+  .map(([w, r]) => [new RegExp("\\b" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "gi"), r]);
+const forVoice = t => SPEECH_FIX.reduce((x, [re, r]) => x.replace(re, r), t);
+function say(text, slow) {
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(forVoice(text));
+  if (voice) u.voice = voice;
+  u.lang = "en-US"; u.rate = slow ? 0.7 : 0.95;
+  speechSynthesis.speak(u);
+}
+const sayBtns = text => [el("button", {class: "btn", onclick: () => say(text)}, "▶ Play"), el("button", {class: "btn", onclick: () => say(text, true)}, "🐢 Slow")];
+
+// ---------- one test item ----------
+function flashcard(front, back, done) {
+  const card = el("div", {class: "flip"}, el("div", {class: "face"}, front), el("div", {class: "hint"}, "Click the card to flip it"));
+  const rate = el("div", {class: "row hidden"},
+    el("button", {class: "btn bad", onclick: () => done(false)}, "✗ Forget"),
+    el("button", {class: "btn good", onclick: () => done(true)}, "✓ Remember"));
+  const flip = () => { if (card.classList.contains("back")) return; card.classList.add("back"); card.replaceChildren(el("div", {class: "face"}, back)); rate.classList.remove("hidden"); };
+  card.onclick = flip;
+  keyHandler = k => { if (k === " " || k === "Enter") flip(); else if (k === "1" && !rate.classList.contains("hidden")) done(false); else if (k === "2" && !rate.classList.contains("hidden")) done(true); };
+  return el("div", {}, card, rate, el("p", {class: "hint"}, "Keys: space = flip · 1 = forget · 2 = remember"));
+}
+const posTag = p => p ? el("span", {class: "pos"}, "<" + p + ">") : "";
+const meaningsList = (e, key) => { const ss = e.senses.filter(key === "zh" ? hasZh : hasEn);
+  return el("ol", {class: ss.length > 1 ? "senses" : "senses one"},
+    ss.map(s => el("li", {}, posTag(s.pos), " ", key === "zh" ? el("span", {class: "zh-big"}, s.zh) : s.def))); };
+const extras = e => [...new Set(e.senses.flatMap(s => [s.usage, s.note]).filter(Boolean))].map(t => el("div", {class: "explain"}, "💡 " + t));
+
+// 📝 My notes: a box on the back of every card; saved in this browser per card (NOTES_KEY) and in the backup file.
+const NOTES_KEY = SKEY + "-notes";
+let notes = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}");
+const NOTEDAY_KEY = SKEY + "-notedays";  // {card id: the day the note was last written} (user, 2026-11-26: show notes in the Mistakes tab by day)
+let noteDays = JSON.parse(localStorage.getItem(NOTEDAY_KEY) || "{}");
+function noteBox(id) {
+  const ta = el("textarea", {class: "mynote", rows: 2, placeholder: "📝 My notes for this card (saved automatically)…"});
+  ta.value = notes[id] || "";
+  ta.addEventListener("input", () => { const v = ta.value.trim(); if (v) { notes[id] = ta.value; noteDays[id] = today(); } else { delete notes[id]; delete noteDays[id]; }
+    stamp("n:" + id);
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); localStorage.setItem(NOTEDAY_KEY, JSON.stringify(noteDays)); });
+  ta.addEventListener("click", ev => ev.stopPropagation());
+  ta.addEventListener("keydown", ev => ev.stopPropagation());  // typing (space, 1, 2) must not flip or rate the card
+  return el("div", {class: "mynote-box"}, ta);
+}
+
+// Test 7 · Listening (user, 2026-11-13): the word / phrase from column B is read aloud, nothing written on screen;
+// pick its meaning out of 4. A wrong pick counts as forget (extra review of the word in 2 days).
+function meaningOf(e) {  // the word's meanings as one short option: its 中文 labels, else its first English meaning
+  if (e.zh2en) return e.headword.replace(/[（(]([^）)]*)[）)]/g, "$1")  // 中翻英: the Chinese on the card, without "x4", "的5种说法"
+    .replace(/\s*(的)?\s*[0-9一二三四五六七八九十]+\s*种(说法|表达)/g, "").replace(/\s*[x×]\s*\d+\s*$/i, "").replace(/^会议中/, "会议中：").trim();
+  const zh = [...new Set(e.senses.map(s => s.zh).filter(Boolean))].join("；");
+  const t = zh || (e.senses.find(s => s.def) || {}).def || "";
+  return t.length > 60 ? t.slice(0, 58) + "…" : t;
+}
+const heardText = (it) => {  // 中翻英 cards hold several English ways: one of them, chosen per day
+  const ans = it.e.zh2en ? it.e.senses.map(s => s.answer).filter(Boolean) : [];
+  return ans.length ? ans[mix(it.id) % ans.length] : it.e.say;
+};
+// Options that are easy to mix up (user, 2026-11-13): words of the same Test 6 group first (e.g. the "out of a job"
+// words), then words whose 中文 shares characters, then similar spelling / sound, then same part of speech.
+const groupOf = e => GROUPS.find(g => g.words.includes(e.key));
+function confusables(e, want, seed) {
+  const zhSet = t => new Set([...t].filter(c => /[一-鿿]/.test(c) && !"的了是在和与或一个".includes(c)));
+  const mine = zhSet(want), g = groupOf(e), pos = new Set(e.senses.map(s => noIpa(s.pos)));
+  const score = x => {
+    const t = meaningOf(x), z = zhSet(t), common = [...z].filter(c => mine.has(c)).length;
+    return (g && groupOf(x) === g ? 100 : 0) + 40 * common / Math.max(1, Math.min(z.size, mine.size))
+      + 20 * sim(norm(x.say), norm(e.say)) + (x.senses.some(s => pos.has(noIpa(s.pos))) ? 5 : 0);
+  };
+  // never offer a synonym of the answer as a wrong option (group_quiz "synonyms", e.g. ahead of the goal / tracking above target)
+  const syn = new Set(GROUPS.flatMap(gr => (gr.synonyms || []).filter(set => set.includes(e.key)).flat()));
+  for (const [a, b] of NEAR) { if (a === e.key) syn.add(b); if (b === e.key) syn.add(a); }  // tools/vocab/near_synonyms.json
+  // options must mean clearly different things (user, 2026-11-15: 偷 vs 泛指一般的偷盗罪行 is no real choice): skip one whose
+  // core 中文 (no notes in brackets, no filler like 泛指 / 一般的 / 指) mostly overlaps the answer's or a chosen option's
+  const core = t => new Set([...t.replace(/[（(][^）)]*[）)]/g, "").replace(/泛指|最通用的词|一般的|通常|指|的|等/g, "")]
+    .filter(c => /[一-鿿]/.test(c)));
+  const parts = t => t.replace(/[（(][^）)]*[）)]/g, "").split(/[；;，,、\/]/).map(x => x.replace(/[^一-鿿]/g, "")).filter(x => x.length >= 2);
+  const tooClose = (a, b) => { const A = core(a), B = core(b), n = [...A].filter(c => B.has(c)).length;
+    return (A.size && B.size && n / Math.min(A.size, B.size) >= 0.6) || parts(a).some(x => parts(b).includes(x)); };  // or a shared meaning (裁员)
+  const seen = new Set([want]), pool = [];
+  for (const x of DATA.filter(x => x !== e && meaningOf(x) && !syn.has(x.key) && !tooClose(meaningOf(x), want)).map(x => [x, score(x) + (mix(seed + x.key) % 1000) / 200])
+       .sort((a, b) => b[1] - a[1]).map(p => p[0])) {
+    const t = meaningOf(x); if (seen.has(t) || pool.some(p => tooClose(meaningOf(p), t))) continue;
+    seen.add(t); pool.push(x); if (pool.length === 3) break;
+  }
+  return pool;
+}
+function earCard(it, done) {
+  const e = it.e, text = heardText(it), want = meaningOf(e), fb = el("div");
+  const others = confusables(e, want, it.id);
+  const opts = [...others.map(meaningOf), want].sort((a, b) => mix(it.id + a) - mix(it.id + b));
+  const btns = opts.map(o => el("button", {class: "btn opt eopt", onclick: () => pick(o)}, o));
+  const pick = o => {
+    if (fb.childNodes.length) return;
+    it._answer = o;
+    const ok = o === want;
+    btns.forEach(b => { b.disabled = true; if (b.textContent === want) b.classList.add("right"); else if (b.textContent === o) b.classList.add("wrong"); });
+    fb.append(el("div", {class: "row ear-res"}, el("span", {class: "fb " + (ok ? "ok" : "bad")}, ok ? "✓ Correct" : "✗ Not this one"),
+        el("span", {class: "gfull", title: "Click to hear it", onclick: () => say(text)}, text, el("span", {class: "spk"}, " 🔊")),
+        el("button", {class: "btn primary", onclick: () => done(ok)}, "Next →")),
+      el("div", {class: "explain"}, e.senses.map(s => [noIpa(s.pos) ? "[" + noIpa(s.pos) + "] " : "", s.def, s.zh ? "  " + s.zh : ""].join("")).filter(x => x.trim()).join(" · ")),
+      noteBox(it.id));
+    keyHandler = k => k === "Enter" && done(ok);
+  };
+  setTimeout(() => say(text), 0);
+  keyHandler = k => { if (k === " " && !fb.childNodes.length) say(text); };
+  return el("div", {}, el("div", {class: "wcard ear"}, el("span", {class: "ear-icon"}, "🎧"),
+      el("div", {class: "row center"}, sayBtns(text)), el("span", {class: "hint"}, "What does it mean? (space = play again)")),
+    el("div", {class: "eopts"}, btns), fb);
+}
+
+function groupPick(it, done) {  // Test 6 Part A: situation with a blank; choose the word that fits from the whole group
+  const g = it.g, fb = el("div"), opts = (g.options || groupItems(g).find(x => x.kind === "GB").ws.map(w => w.key))
+    .slice().sort((a, b) => mix(it.id + a) - mix(it.id + b));
+  const btns = opts.map(k => el("button", {class: "btn opt gopt", onclick: () => pick(k)}, k));
+  const pick = k => {
+    if (fb.childNodes.length) return;
+    it._answer = k;
+    // also = answers that are correct English too (user, 2026-11-15): they count, and the card says which word it trains
+    const also = (it.q.also || {})[k], ok = k === it.q.answer || !!also;
+    btns.forEach(b => { b.disabled = true; if (b.textContent === it.q.answer) b.classList.add("right"); else if (b.textContent === k) b.classList.add(also ? "right" : "wrong"); });
+    fb.append(el("div", {class: "fb " + (ok ? "ok" : "bad")}, also ? "✓ " + k + " is also correct: " + also + " (this card trains " + it.q.answer + ")"
+      : ok ? "✓ Correct" : "✗ " + k + " → ✓ " + it.q.answer),
+      el("div", {class: "gfull", title: "Click to hear it", onclick: () => say(it.q.sentence.replace("______", it.q.form))},
+        it.q.sentence.replace("______", it.q.form), el("span", {class: "spk"}, " 🔊")),
+      el("div", {class: "explain"}, it.q.why), noteBox(it.id),
+      el("div", {class: "row"}, el("button", {class: "btn primary", onclick: () => done(ok)}, "Next →")));
+    keyHandler = key => key === "Enter" && done(ok);
+  };
+  keyHandler = null;
+  return el("div", {}, el("div", {class: "wcard gq"}, el("div", {class: "gtopic"}, g.topic + " · " + (g.options || g.words).length + " words"),
+    el("div", {class: "gsent"}, it.q.sentence)), el("div", {class: "row gopts"}, btns), fb);
+}
+function groupCard(it, done) {  // Test 6 Part B: front = the topic; back = every word of the group with its 中文 and pos
+  const g = it.g, ws = it.ws, card = el("div", {class: "wcard"}, el("div", {class: "word zh"}, g.topic),
+    el("div", {class: "gcount"}, (g.options || ws).length + " words — say all of them and how they differ"),
+    el("div", {class: "hint"}, "Click the card to flip it"));
+  const rate = el("div", {class: "wrate hidden"},
+    el("button", {class: "wrem", onclick: () => done(true)}, "remember"),
+    el("button", {class: "wfor", onclick: () => done(false)}, "forget"));
+  const flip = () => { if (card.classList.contains("back")) return; card.classList.add("back");
+    const row = w => el("tr", {},
+      el("td", {class: "gword", title: "Click to hear it", onclick: () => say(w.say)}, w.headword),
+      el("td", {}, [...new Set(w.senses.map(s => s.zh).filter(Boolean))].join("；")),
+      el("td", {class: "wpos"}, [...new Set(w.senses.map(s => noIpa(s.pos)).filter(Boolean))].join(", ")));
+    const tableRow = ([w, zh]) => el("tr", {}, el("td", {class: "gword", title: "Click to hear it", onclick: () => say(w)}, w), el("td", {}, zh));
+    card.replaceChildren(el("div", {class: "whead"}, g.topic), el("table", {class: "gtable"}, g.table ? g.table.map(tableRow) : ws.map(row)),
+      el("div", {class: "wnote"}, "💡 " + g.note));
+    card.append(noteBox(it.id)); rate.classList.remove("hidden"); };
+  card.onclick = flip;
+  keyHandler = k => { if (k === " " || k === "Enter") flip(); else if (k === "1" && !rate.classList.contains("hidden")) done(true); else if (k === "2" && !rate.classList.contains("hidden")) done(false); };
+  return el("div", {}, card, rate, el("p", {class: "hint"}, "Keys: space = flip · 1 = remember · 2 = forget"));
+}
+
+// Front hints (user, 2026-11-15): a Chinese sentence can often be said in several ways, so the front tells you WHICH
+// expression to use: its register ("British English", "informal"…, from the start of its English meaning) and its
+// letter pattern (make redundant -> m___ r________), without giving it away.
+const REGISTER = /^\(([^)]*\b(british|american|informal|formal|polite|slang|old-fashioned|literary)\b[^)]*)\)/i;
+const registerOf = s => { const m = (s && s.def || "").match(REGISTER); return m ? m[1].replace(/^\w/, c => c.toUpperCase()) : ""; };
+const letterHint = w => (w || "").split(" / ")[0].replace(/\([^)]*\)/g, "").trim()
+  .replace(/[A-Za-z]+/g, t => t.length <= 1 ? t : t[0] + "_".repeat(t.length - 1));
+const frontHint = (...parts) => { const p = parts.filter(Boolean); return p.length ? el("div", {class: "fhint"}, "💡 " + p.join(" · ")) : ""; };
+function sentenceCard(it, done) {  // Test 2: front = Chinese + register hint, back = the native English expression
+  // only the register (user, 2026-11-15): the sentence itself gives enough context; no initial letters
+  const card = el("div", {class: "wcard"}, el("div", {class: "zhfront"}, it.zh),
+    frontHint(registerOf(it.s)), el("div", {class: "hint"}, "Say it in English, then click the card to flip it"));
+  const rate = el("div", {class: "wrate hidden"},
+    el("button", {class: "wrem", onclick: () => done(true)}, "remember"),
+    el("button", {class: "wfor", onclick: () => done(false)}, "forget"));
+  const flip = () => { if (card.classList.contains("back")) return; card.classList.add("back");
+    card.replaceChildren(el("div", {class: "enback", title: "Click to hear it", onclick: () => say(it.text)}, it.text, el("span", {class: "spk"}, " 🔊")),
+      el("div", {class: "zhsub"}, it.zh), el("div", {class: "wnote"}, (it.s.answer || it.e.headword) + (it.s.pos ? "  [" + it.s.pos + "]" : "")));
+    card.append(noteBox(it.id)); rate.classList.remove("hidden"); };
+  card.onclick = flip;
+  keyHandler = k => { if (k === " " || k === "Enter") flip(); else if (k === "1" && !rate.classList.contains("hidden")) done(true); else if (k === "2" && !rate.classList.contains("hidden")) done(false); };
+  return el("div", {}, card, rate, el("p", {class: "hint"}, "Keys: space = flip · 1 = remember · 2 = forget"));
+}
+
+// Test 3 · Spelling (checkpoint 拼写): hear the word + see its meaning (word masked), type it, letter-by-letter check.
+// Pronunciation written in the part-of-speech cell: "noun ['vɜːrdɪkt]" or "/ˈdɪv.ə.dend/".
+const ipaOf = e => [...new Set(e.senses.flatMap(s => (s.pos || "").match(/\[[^\]]+\]|\/[^/]+\//g) || []))];
+const noIpa = p => (p || "").replace(/\s*[\[/][^\]/]*[\]/]\s*/g, " ").replace(/\s+or\s*$/, "").trim();  // "/a/ or /b/" -> gone  // "noun [ɪn'sɑːmniə]" -> "noun": no hint
+const spellNorm = t => t.normalize("NFKC").replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
+function charDiff(want, got) {  // marks: ok letters, wrong/extra letters you typed, letters you missed
+  const a = [...want], b = [...got], n = a.length, m = b.length, L = [...Array(n + 1)].map(() => Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i].toLowerCase() === b[j].toLowerCase() ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out = []; let i = 0, j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && a[i].toLowerCase() === b[j].toLowerCase()) { out.push(el("span", {class: "sp-ok"}, a[i])); i++; j++; }
+    else if (j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])) { out.push(el("span", {class: "sp-extra", title: "not in the word"}, b[j])); j++; }
+    else { out.push(el("span", {class: "sp-miss", title: "missing"}, a[i])); i++; }
+  }
+  return el("div", {class: "sp-diff"}, out);
+}
+function spellCard(it, done) {  // Test 3: prompt = the 中文 meaning only (hearing the word would give the spelling away)
+  const e = it.e, want = e.say, mask = maskFor(e), fb = el("div");
+  const meaning = el("div", {class: "sp-meaning"}, e.senses.map(s => el("div", {},
+    noIpa(s.pos) ? el("span", {class: "wpos"}, "[" + noIpa(s.pos) + "] ") : "",
+    s.zh ? el("span", {class: "sp-zh"}, s.zh) : (s.def ? mask(s.def) : ""))));  // English only when there is no 中文
+  const inp = el("input", {type: "text", class: "wide sp-input", placeholder: "Type the English word…", autocomplete: "off", autocapitalize: "off", spellcheck: "false"});
+  const go = () => {
+    if (!inp.value.trim()) return;
+    const ok = spellNorm(inp.value) === spellNorm(want);
+    it._answer = inp.value.trim();
+    inp.disabled = true;
+    fb.replaceChildren(el("div", {class: "row ear-res"}, el("span", {class: "fb " + (ok ? "ok" : "bad")}, ok ? "✓ Correct" : "✗ Not quite"),
+        el("span", {class: "sp-answer", title: "Click to hear it", onclick: () => say(want)}, want, el("span", {class: "spk"}, " 🔊")),
+        el("button", {class: "btn primary", onclick: () => done(ok)}, "Next →")),
+      ok ? "" : charDiff(want, inp.value.trim()), noteBox(it.id));
+    keyHandler = k => k === "Enter" && done(ok);
+  };
+  inp.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.stopPropagation(); go(); } });
+  setTimeout(() => inp.focus(), 0);
+  keyHandler = null;
+  return el("div", {}, el("div", {class: "wcard sp"}, meaning),
+    el("div", {class: "row sp-row"}, inp, el("button", {class: "btn primary", onclick: go}, "Check")), fb,
+    el("p", {class: "hint"}, "Capital letters don't matter. Red = a letter that shouldn't be there, underlined = a letter you missed."));
+}
+
+function picCard(it, done) {  // Test 5: front = the photo only; back = the word (click = hear it) + 中文
+  const e = it.e, img = () => el("img", {class: "wpic", src: e.picture.src, alt: ""});
+  const en = e.zh2en ? e.senses.map(s => s.answer).filter(Boolean).join(" / ") : e.headword;  // 中翻英 card: its English
+  const card = el("div", {class: "wcard"}, img(), frontHint(e.picture.lookalike && letterHint(en), registerOf(e.senses[0])),  // letters only if photos look alike
+    el("div", {class: "hint"}, "What is it in English? Say it, then click the card to flip it"));
+  const rate = el("div", {class: "wrate hidden"},
+    el("button", {class: "wrem", onclick: () => done(true)}, "remember"),
+    el("button", {class: "wfor", onclick: () => done(false)}, "forget"));
+  const flip = () => { if (card.classList.contains("back")) return; card.classList.add("back");
+    card.replaceChildren(  // the back is the word only (no photo), like the other side of a flash card
+      el("div", {class: "whead pic", title: "Click to hear it", onclick: () => say(e.zh2en ? en : e.say)}, en, el("span", {class: "spk"}, " 🔊")),
+      el("div", {class: "wnote"}, e.zh2en ? e.headword : [...new Set(e.senses.map(s => s.zh).filter(Boolean))].join("；")),
+      "");  // no photo credit on the card (user, 2026-11-19); credits stay in word_pictures.json
+    card.append(noteBox(it.id)); rate.classList.remove("hidden"); };
+  card.onclick = flip;
+  keyHandler = k => { if (k === " " || k === "Enter") flip(); else if (k === "1" && !rate.classList.contains("hidden")) done(true); else if (k === "2" && !rate.classList.contains("hidden")) done(false); };
+  return el("div", {}, card, rate, el("p", {class: "hint"}, "Keys: space = flip · 1 = remember · 2 = forget"));
+}
+
+function pronCard(it, done) {  // Test 4: front = the word only (no sound); back = pronunciation + Play / Slow
+  const e = it.e, card = el("div", {class: "wcard"}, el("div", {class: "word"}, e.headword), el("div", {class: "hint"}, "Read it aloud, then click the card to flip it"));
+  const rate = el("div", {class: "wrate hidden"},
+    el("button", {class: "wrem", onclick: () => done(true)}, "remember"),
+    el("button", {class: "wfor", onclick: () => done(false)}, "forget"));
+  const flip = () => { if (card.classList.contains("back")) return; card.classList.add("back");
+    card.replaceChildren(el("div", {class: "whead"}, e.headword), el("div", {class: "ipa"}, ipaOf(e).join("  ")),
+      el("div", {class: "row center"}, sayBtns(e.say)),
+      el("div", {class: "wnote"}, [...new Set(e.senses.map(s => s.zh).filter(Boolean))].join("；")));
+    card.append(noteBox(it.id)); rate.classList.remove("hidden"); say(e.say); };
+  card.onclick = flip;
+  keyHandler = k => { if (k === " " || k === "Enter") flip(); else if (k === "1" && !rate.classList.contains("hidden")) done(true); else if (k === "2" && !rate.classList.contains("hidden")) done(false); };
+  return el("div", {}, card, rate, el("p", {class: "hint"}, "Keys: space = flip · 1 = remember · 2 = forget"));
+}
+
+function wordCard(e, done, id = e.key + "|F") {
+  // Front: clicking the word reads it aloud (does not flip); clicking elsewhere on the card flips it.
+  // 中翻英 cards (e.zh2en): the front is the Chinese, the back lists every English way to say it.
+  const word = e.zh2en ? el("div", {class: "word zh"}, e.headword)
+    : el("div", {class: "word", title: "Click to hear it", onclick: ev => { ev.stopPropagation(); say(e.say); }}, e.headword, el("span", {class: "spk"}, " 🔊"));
+  const card = el("div", {class: "wcard"}, word, el("div", {class: "hint"}, e.zh2en ? "Say it in English (all the ways you know), then click the card to flip it" : "Click the word to hear it · click the card to flip it"));
+  // Back side ends with the two answers (layout from test examples.pptx): remember (left), forget (right).
+  const rate = el("div", {class: "wrate hidden"},
+    el("button", {class: "wrem", onclick: () => done(true)}, "remember"),
+    el("button", {class: "wfor", onclick: () => done(false)}, "forget"));
+  const line = (cls, t) => t ? el("div", {class: cls}, t) : null;
+  const sense = s => el("div", {class: "sense"}, ...[
+    // 中翻英: the English expression first, its part of speech after it.
+    s.answer ? el("div", {}, el("span", {class: "wans", title: "Click to hear it", onclick: () => say(s.answer)}, s.answer, el("span", {class: "spk"}, " 🔊")),
+      s.pos ? el("span", {class: "wpos"}, "  [" + s.pos + "]") : "") : null,
+    // No English meaning: the Chinese goes on the first line, after the part of speech ("[noun] 管弦乐队").
+    s.def || (!s.answer && (s.pos || s.zh)) ? el("div", {}, s.pos && !s.answer ? el("span", {class: "wpos"}, "[" + s.pos + "] ") : "", s.def || el("span", {class: "wzh"}, s.zh)) : null,
+    s.def ? line("wzh", s.zh) : null, ...s.examples.map(x => line("wex", x)), line("wuse", s.usage), line("wnote", s.note ? "💡 " + s.note : "")].filter(Boolean));
+  const flip = () => { if (card.classList.contains("back")) return; card.classList.add("back");
+    card.replaceChildren(el("div", {class: "whead"}, e.headword), ...e.senses.map(sense)); card.append(noteBox(id)); rate.classList.remove("hidden"); };
+  card.onclick = flip;
+  keyHandler = k => { if (k === " " || k === "Enter") flip(); else if (k === "1" && !rate.classList.contains("hidden")) done(true); else if (k === "2" && !rate.classList.contains("hidden")) done(false); };
+  return el("div", {}, card, rate, el("p", {class: "hint"}, "Keys: space = flip · 1 = remember · 2 = forget"));
+}
+
+const VIEW = {
+  F: (it, done) => wordCard(it.e, done, it.id),
+  E: (it, done) => sentenceCard(it, done),
+  SP: (it, done) => spellCard(it, done),
+  PR: (it, done) => pronCard(it, done),
+  PI: (it, done) => picCard(it, done),
+  GA: (it, done) => groupPick(it, done),
+  GB: (it, done) => groupCard(it, done),
+  LS: (it, done) => earCard(it, done),
+  "1a": (it, done) => flashcard(
+    el("div", {}, posTag(it.s.pos), " ", maskFor(it.e)(it.s.def)),
+    el("div", {}, el("div", {class: "head"}, it.e.headword), el("div", {class: "explain"}, it.s.examples[0] || "")), done),
+  "1b": (it, done) => flashcard(el("div", {class: "head"}, it.e.headword), el("div", {}, el("div", {class: "head small"}, it.e.headword), meaningsList(it.e, "def"), ...extras(it.e)), done),
+  "1c": (it, done) => flashcard(el("div", {class: "head"}, it.e.headword), el("div", {}, el("div", {class: "head small"}, it.e.headword), meaningsList(it.e, "zh"), ...extras(it.e)), done),
+  L: (it, done) => {
+    const inp = el("input", {type: "text", class: "wide", placeholder: "Type what you hear…"}), fb = el("div");
+    const go = () => {
+      if (!inp.value.trim()) return;
+      const d = diff(it.text, inp.value), ok = d.score === 1 && d.extras === 0;
+      inp.disabled = true;
+      fb.replaceChildren(...[el("div", {class: "fb " + (ok ? "ok" : "bad")}, ok ? "✓ Correct" : "✗ Not quite (" + Math.round(d.score * 100) + "% of words)"),
+        ok ? null : d.node, el("div", {class: "explain"}, "“" + it.text + "”  ·  " + it.e.headword),
+        el("div", {class: "row"}, el("button", {class: "btn primary", onclick: () => done(ok)}, "Next →"))].filter(Boolean));
+      keyHandler = k => k === "Enter" && done(ok);
+    };
+    inp.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.stopPropagation(); go(); } });
+    setTimeout(() => inp.focus(), 0);
+    keyHandler = null;
+    return el("div", {}, el("p", {class: "q"}, "Click Play, listen, and type what you hear."), el("div", {class: "row"}, sayBtns(it.text)),
+      el("div", {class: "row"}, inp, el("button", {class: "btn primary", onclick: go}, "Check")),
+      el("p", {class: "hint"}, "Short forms and full forms both count (it's = it is). Punctuation doesn't matter."), fb);
+  },
+  S: (it, done) => {
+    const fb = el("div"), forms = it.word ? it.e.variants : null;
+    const verdict = (ok, msg, extra) => fb.replaceChildren(...[el("div", {class: "fb " + (ok ? "ok" : "bad")}, msg), extra].filter(Boolean),
+      el("div", {class: "row"}, ok ? el("button", {class: "btn primary", onclick: () => done(true)}, "Next →")
+        : [el("button", {class: "btn", onclick: () => done(true)}, "I said it right ✓"), el("button", {class: "btn bad", onclick: () => done(false)}, "✗ Count as wrong")]));
+    keyHandler = null;
+    if (!SR) return el("div", {}, el("div", {class: "say"}, it.text), el("p", {class: "hint"}, "Read it aloud. (This browser can't check speech: use Chrome for the automatic check.)"),
+      el("div", {class: "row"}, el("button", {class: "btn good", onclick: () => done(true)}, "✓ I said it well"), el("button", {class: "btn bad", onclick: () => done(false)}, "✗ I couldn't")));
+    const r = recorder({seconds: it.word ? 6 : 15, onResult: (t, alts) => {
+      if (!t) return verdict(false, "I didn't catch anything. Try again, closer to the mic.");
+      if (forms) { const res = hears(alts, forms); return verdict(res.ok, res.ok ? heardMsg(res, it.text) : "✗ I heard something else."); }
+      const d = alts.map(a => diff(it.text, a, tokClose)).sort((p, q) => q.score - p.score)[0];
+      verdict(d.score >= 0.8, "Words matched: " + Math.round(d.score * 100) + "%" + (d.score >= 0.8 ? " ✓" : " (aim for 80%+)"), d.node);
+    }});
+    return el("div", {}, el("p", {class: "q"}, "Read this aloud:"), el("div", {class: "say"}, it.text),
+      el("div", {class: "row"}, sayBtns(it.text), el("span", {class: "hint"}, "← hear it first if you like")), r.node, fb);
+  },
+};
+
+// ---------- pages ----------
+let keyHandler = null;
+document.addEventListener("keydown", ev => { if (keyHandler && !ev.target.matches("input, textarea, select")) { if (ev.key === " ") ev.preventDefault(); keyHandler(ev.key); } });
+
+// ---------- mistakes log (user, 2026-11-19): every forget / wrong answer, by day, to check later ----------
+const LOG_KEY = SKEY + "-log";
+let mistakes = JSON.parse(localStorage.getItem(LOG_KEY) || "{}");  // {date: [{test, card, right, yours}]}
+const zhOf = e => [...new Set(e.senses.map(s => s.zh).filter(Boolean))].join("；") || (e.senses.find(s => s.def) || {}).def || "";
+function logMistake(it) {
+  const e = it.e, forgot = "forgot", k = it.kind, d = {
+    F: [e.headword, zhOf(e), forgot], E: [it.zh, it.text, forgot], SP: [zhOf(e), e.say, it._answer],
+    PR: [e.headword, ipaOf(e).join(" "), forgot], PI: ["(photo)", e.headword, forgot],
+    GA: [it.q && it.q.sentence, it.q && it.q.answer, it._answer], GB: [it.g && it.g.topic, it.g && (it.g.options || it.g.words).join(" · "), forgot],
+    LS: ["🎧 " + heardText(it), meaningOf(e), it._answer]}[k] || [e.headword, "", forgot];
+  const t = today(); (mistakes[t] = mistakes[t] || []).push({test: SESSION_INFO[SESSION_OF[k]].title, card: d[0] || "", right: d[1] || "", yours: d[2] || forgot});
+  for (const old of Object.keys(mistakes).sort().slice(0, -90)) delete mistakes[old];  // keep the last 90 days
+  localStorage.setItem(LOG_KEY, JSON.stringify(mistakes));
+}
+// 📝 notes by day: the card a note belongs to, as "word" + which test (from the card id "key|kind|…")
+const NOTE_TEST = {F: "Test 1", E: "Test 2", SP: "Test 3", PR: "Test 4", PI: "Test 5", GA: "Test 6", GB: "Test 6", LS: "Test 7"};
+// user, 2026-11-26: show what was on the card too (the sentence next to a note about it)
+function noteCard(id) {
+  if (id.startsWith("G|")) {  // group ids hold " | " themselves: G|<group id>|<answer or "card">
+    const rest = id.slice(2), cut = rest.lastIndexOf("|"), g = GROUPS.find(x => x.id === rest.slice(0, cut)), a = rest.slice(cut + 1);
+    if (!g) return {test: "Test 6", word: rest, card: ""};
+    if (a === "card") return {test: "Test 6", word: g.topic, card: (g.options || g.words.map(k => byKey[k] ? byKey[k].headword : k)).join(" · ")};
+    const q = g.items.find(q => q.answer === a);
+    return {test: "Test 6", word: a, card: q ? q.sentence : ""};
+  }
+  const m = id.match(/^(.*)\|(F|SP|PR|PI|LS)$/) || id.match(/^(.*)\|(E)\|(s|\d+\|\d+)$/);
+  const e = m && byKey[m[1]];
+  if (!e) return {test: "", word: id, card: ""};
+  const k = m[2], card = {F: zhOf(e), SP: zhOf(e), PR: ipaOf(e).join(" "), PI: "(photo)", LS: meaningOf(e),
+    E: k !== "E" ? "" : m[3] === "s" ? e.senses[0].answer : (() => { const [i, j] = m[3].split("|").map(Number), sn = e.senses[i] || {};
+      return clean((sn.examples || [])[j] || "") + ((sn.examples_zh || [])[j] ? "\n" + sn.examples_zh[j] : ""); })()}[k] || "";
+  return {test: NOTE_TEST[k], word: e.headword, card};
+}
+const notesOn = date => Object.keys(notes).filter(id => (noteDays[id] || "") === date).map(id => ({...noteCard(id), note: notes[id].trim()}));
+const mistakesText = date => { const ms = mistakes[date] || [], ns = notesOn(date);
+  return nice(date) + " — " + ms.length + " mistakes" + (ns.length ? ", " + ns.length + " notes" : "") + "\n" +
+    ms.map(m => "• [" + m.test + "] " + m.card + "  →  " + m.right + (m.yours !== "forgot" ? "   (you: " + m.yours + ")" : "")).join("\n") +
+    (ns.length ? "\n📝 Notes\n" + ns.map(n => "• [" + n.test + "] " + n.word + (n.card ? " | " + n.card.replace(/\n/g, "  ") : "") + " - " + n.note).join("\n") : ""); };
+const notesTable = ns => el("table", {class: "words mlog"}, el("tr", {}, ["Test", "Word", "On the card", "📝 My note"].map(h => el("th", {}, h))),
+  ns.map(n => el("tr", {}, el("td", {class: "explain"}, n.test), el("td", {}, el("b", {}, n.word)),
+    el("td", {style: "white-space:pre-wrap"}, n.card), el("td", {style: "white-space:pre-wrap"}, n.note))));
+function mistakesView(main) {
+  const days = [...new Set([...Object.keys(mistakes).filter(d => mistakes[d].length), ...Object.keys(notes).map(id => noteDays[id]).filter(Boolean)])].sort().reverse();
+  const undated = Object.keys(notes).filter(id => !noteDays[id]).map(id => ({...noteCard(id), note: notes[id].trim()}));
+  main.append(el("h2", {}, "Mistakes"), el("p", {class: "hint"}, "Every forget and wrong answer, plus the 📝 notes you wrote, by day. Mistakes come back on their own (extra review in 2 days); this list is for checking later."));
+  if (!days.length && !undated.length) return main.append(el("div", {class: "card ok"}, "No mistakes or notes recorded yet."));
+  for (const d of days) {
+    const ms = mistakes[d] || [], ns = notesOn(d);
+    const copy = el("button", {class: "btn", onclick: () => navigator.clipboard.writeText(mistakesText(d)).then(() => { copy.textContent = "✓ Copied"; })}, "📋 Copy");
+    main.append(el("div", {class: "card"}, el("div", {class: "row"}, el("b", {}, nice(d) + " · " + ms.length + " mistakes" + (ns.length ? " · " + ns.length + " notes" : "")), copy),
+      ms.length ? el("table", {class: "words mlog"}, el("tr", {}, ["Test", "Card", "Right answer", "Your answer"].map(h => el("th", {}, h))),
+        ms.map(m => el("tr", {}, el("td", {class: "explain"}, m.test.replace(/ · .*/, "")), el("td", {}, m.card),
+          el("td", {}, m.right), el("td", {class: m.yours === "forgot" ? "explain" : "bad-ans"}, m.yours)))) : "",
+      ns.length ? notesTable(ns) : ""));
+  }
+  if (undated.length) main.append(el("div", {class: "card"}, el("b", {}, "📝 Earlier notes (written before dates were kept) · " + undated.length), notesTable(undated)));
+}
+
+function run(session) {
+  const main = document.getElementById("main");
+  const list = todo(session);
+  const total = list.length + Object.keys(day.results).filter(id => SESSION_OF[id.split("|")[1]] === session).length;
+  const next = () => {
+    const it = todo(session)[0];
+    if (!it) { keyHandler = null; flash = "Session done."; return show("T"); }
+    const doneCount = total - todo(session).length;
+    const card = el("div", {class: "card big"});
+    const done = ok => {
+      record(it, ok);
+      if (!ok) logMistake(it);
+      if (!ok) flashNote = it.kind === "E" ? "This sentence comes back by itself on " + nice(sent[it.id]) + "."
+        : "“" + it.e.headword + "” gets an extra review on " + nice(stateOf(it.e).due) + ".";
+      next();
+    };
+    card.append(...[el("div", {class: "session-head"}, el("b", {}, SESSION_INFO[session].title), el("span", {class: "hint"}, SESSION_INFO[session].how)),
+      el("div", {class: "row"}, el("span", {class: "counter"}, (doneCount + 1) + " / " + total),
+      el("div", {class: "bar"}, el("div", {style: "width:" + (100 * doneCount / Math.max(1, total)) + "%"}))),
+      flashNote ? el("div", {class: "note small"}, flashNote) : null, VIEW[it.kind](it, done),
+      el("div", {class: "row end"}, el("button", {class: "btn link", onclick: () => { keyHandler = null; show("T"); }}, "Stop for now"))].filter(Boolean));
+    flashNote = null;
+    main.replaceChildren(card);
+  };
+  next();
+}
+let flash = null, flashNote = null;
+
+
+// ---------- 📱 iPhone sync (user, 2026-12-07) ----------
+// The laptop builds everything; the iPhone app only shows the test. The files go by Slack:
+// laptop "⬇ Make iPhone test file" (words + progress) -> iPhone "⬆ Load new test";
+// iPhone "⬆ Send progress" -> laptop "⬇ Load iPhone progress". Merging keeps the newer change per word, sentence and
+// note, and adds the other device's answers and mistakes, so both devices end with the same record.
+const progressOf = () => ({kind: "eng-progress", from: MOBILE ? "iPhone" : "laptop", curve, day, notes, noteDays, sent, mistakes, stamps, saved: new Date().toISOString()});
+function mergeProgress(p) {
+  if (!p || p.kind !== "eng-progress" || !p.curve) throw new Error("This is not an ENG progress file.");
+  let n = 0;
+  const ts = st => st ? st.ts || 0 : -1, last = st => st && st.history && st.history.length ? st.history.at(-1).date : "";
+  for (const [k, theirs] of Object.entries(p.curve)) {
+    const mine = curve[k];
+    const newer = !mine || ts(theirs) > ts(mine) || (ts(theirs) === ts(mine) && (last(theirs) > last(mine) ||
+      (last(theirs) === last(mine) && (theirs.history || []).length > (mine.history || []).length)));
+    if (newer && JSON.stringify(mine) !== JSON.stringify(theirs)) { curve[k] = theirs; n++; }
+  }
+  if (p.day && p.day.date === day.date)
+    for (const [id, v] of Object.entries(p.day.results || {})) if (!(id in day.results)) { day.results[id] = v; n++; }
+  const pst = p.stamps || {};
+  const takeTheirs = (k, mineHas, theirsHas) => { const a = stamps[k] || 0, b = pst[k] || 0; return b > a || (!a && !b && theirsHas && !mineHas); };
+  for (const id of new Set([...Object.keys(sent), ...Object.keys(p.sent || {})])) {
+    const theirs = (p.sent || {})[id], k = "s:" + id;
+    if (takeTheirs(k, id in sent, theirs !== undefined) && theirs !== sent[id]) {
+      if (theirs === undefined) delete sent[id]; else sent[id] = theirs;
+      stamps[k] = pst[k] || 0; n++;
+    }
+  }
+  for (const id of new Set([...Object.keys(notes), ...Object.keys(p.notes || {})])) {
+    const theirs = (p.notes || {})[id], k = "n:" + id;
+    if (takeTheirs(k, id in notes, theirs !== undefined) && theirs !== notes[id]) {
+      if (theirs === undefined) { delete notes[id]; delete noteDays[id]; }
+      else { notes[id] = theirs; if ((p.noteDays || {})[id]) noteDays[id] = p.noteDays[id]; }
+      stamps[k] = pst[k] || 0; n++;
+    }
+  }
+  for (const [d, list] of Object.entries(p.mistakes || {})) {
+    const have = new Set((mistakes[d] || []).map(x => JSON.stringify(x)));
+    for (const x of list) if (!have.has(JSON.stringify(x))) { (mistakes[d] = mistakes[d] || []).push(x); n++; }
+  }
+  saveCurve(); saveDay(); saveSent();
+  localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); localStorage.setItem(NOTEDAY_KEY, JSON.stringify(noteDays));
+  localStorage.setItem(LOG_KEY, JSON.stringify(mistakes)); localStorage.setItem(STAMP_KEY, JSON.stringify(stamps));
+  return n;
+}
+function saveFile(name, obj) {  // iPhone: the share sheet (pick Slack); laptop: a download into Downloads
+  const file = new File([JSON.stringify(obj)], name, {type: "application/json"});
+  if (MOBILE && navigator.canShare && navigator.canShare({files: [file]})) return navigator.share({files: [file]}).catch(() => {});
+  el("a", {href: URL.createObjectURL(file), download: name}).click();
+}
+const makePack = () => saveFile("ENG-mobile-test.json", {kind: "eng-pack", built: BUILT, app: APP, data: DATA, near: NEAR, groups: GROUPS,
+  noZh: NO_ZH, speechFix: SPEECH_FIX_RAW, progress: progressOf()});
+const sendProgress = () => saveFile("ENG-progress.json", progressOf());
+function openFile() {  // laptop: an iPhone progress file; iPhone: a new test file (or a progress file)
+  const inp = el("input", {type: "file", class: "hidden"});
+  inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return;
+    let j; try { j = JSON.parse(await f.text()); } catch (err) { return alert("Could not read " + f.name + ": it is not a test or progress file."); }
+    try {
+      if (j.kind === "eng-pack") {
+        if (!MOBILE) { const n = mergeProgress(j.progress); flash = "Merged the progress inside " + f.name + " (" + n + " changes)."; return show("T"); }
+        await window.savePack(j); location.reload(); return;  // the app merges the file's progress when it starts
+      }
+      const n = mergeProgress(j);
+      sessionStorage.setItem("eng-flash", "✓ Merged " + (j.from || "the other device") + "'s progress (" + n + " changes)."); location.reload();
+    } catch (err) { alert(err.message); }
+  };
+  document.body.append(inp); inp.click();
+}
+function syncBox() {
+  const when = BUILT ? new Date(BUILT).toLocaleString("en-US", {weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"}) : "";
+  if (MOBILE) return el("div", {class: "note"}, "📱 Test file from the laptop, " + when + ". ",
+    el("button", {class: "btn", onclick: openFile}, "⬆ Load new test"), " ",
+    el("button", {class: "btn", onclick: sendProgress}, "📤 Send progress"),
+    window.PACK && window.PACK.app && window.PACK.app !== APP ? el("div", {}, "⚠ This test file was made by a newer version of the test. If something looks wrong, ask Claude on the laptop to update the iPhone app.") : null);
+  return el("div", {class: "note"}, "📱 iPhone: ",
+    el("button", {class: "btn", onclick: makePack}, "⬇ Make iPhone test file"), " ",
+    el("button", {class: "btn", onclick: openFile}, "📥 Load iPhone progress"),
+    el("div", {}, "Send ENG-mobile-test.json (in Downloads) to yourself on Slack, save it on the iPhone and tap ⬆ Load new test there. On the iPhone tap 📤 Send progress, save the file from Slack here, and load it with 📥."));
+}
+
+function todayView(main) {
+  const due = dueToday(), open = due.filter(stillOpen);
+  const passed = due.filter(e => finished(e) && curve[e.key].history.at(-1).ok), failed = due.filter(e => finished(e) && !curve[e.key].history.at(-1).ok);
+  const counts = Object.fromEntries(SESSIONS.map(([id]) => [id, todo(id).length]));
+  if (flash) { main.append(el("div", {class: "card ok"}, "✓ " + flash)); flash = null; }
+  main.append(syncBox());
+  main.append(el("h2", {}, new Date().toLocaleDateString("en-US", {weekday: "long", month: "long", day: "numeric"})),
+    el("div", {class: "card"}, el("div", {class: "stats"},
+      el("div", {}, el("b", {}, String(due.length)), "words today"),
+      el("div", {}, el("b", {}, String(passed.length)), "passed"),
+      el("div", {}, el("b", {}, String(failed.length)), "failed → tomorrow"),
+      el("div", {}, el("b", {}, String(open.length)), "still open")),
+      el("p", {class: "hint"}, "A word passes today only if you pass every test on it. Words come back 1, 2, 4, 7, 15 and 30 days after you added them (the forgetting curve), then every 60 days. A forgotten word also gets an extra review 2 days later.")));
+  const nm = (mistakes[today()] || []).length;
+  if (nm) main.append(el("div", {class: "note"}, "📋 " + nm + " mistake" + (nm > 1 ? "s" : "") + " today: ", el("a", {href: "#", onclick: ev => { ev.preventDefault(); show("M"); }}, "see the Mistakes tab"), "."));
+  if (NO_ZH.length) main.append(el("div", {class: "note"}, "⚠ " + NO_ZH.length + " example sentence(s) have no Chinese yet, so they are not in Test 2: ",
+    el("i", {}, NO_ZH.map(x => x.text + " (" + x.word + ")").join(" · ")), ". Add the Chinese under the sentence in the Excel, or ask Claude to \"check my new words\"."));
+  if (!due.length) {
+    const next = DATA.map(e => stateOf(e).due).sort()[0];
+    main.append(el("div", {class: "card ok"}, "🎉 No words due today. Next review: " + (next ? nice(next) : "—") + "."));
+  } else {
+    main.append(el("div", {class: "sessions"}, SESSIONS.map(([k, t, d]) =>
+      el("div", {class: "card session" + (counts[k] ? "" : " done")}, el("div", {class: "q"}, t), el("div", {class: "hint"}, d),
+        el("div", {class: "row"}, counts[k] ? el("button", {class: "btn primary", onclick: () => run(k)}, "▶ Start (" + counts[k] + ")") : el("span", {class: "fb ok"}, "✓ done"))))));
+  }
+  // next 7 days
+  const days = [...Array(7)].map((_, i) => addDays(today(), i + 1));
+  const n = d => DATA.filter(e => stateOf(e).due === d).length, max = Math.max(1, ...days.map(n));
+  main.append(el("h2", {}, "Coming up"), el("div", {class: "card"}, el("div", {class: "forecast"}, days.map(d =>
+    el("div", {class: "fc"}, el("div", {class: "fcbar"}, el("div", {style: "height:" + (100 * n(d) / max) + "%"})), el("div", {}, n(d)), el("div", {class: "explain"}, nice(d).split(",")[0]))))));
+}
+
+let showWords = false;
+function wordsView(main) {
+  main.append(el("h2", {}, "My words"), el("div", {class: "row"},
+    el("button", {class: "btn", onclick: () => { showWords = !showWords; show("W"); }}, showWords ? "🙈 Hide words" : "👁 Show words"),
+    el("span", {class: "hint"}, "Hidden by default so this list doesn't give away test answers.")));
+  const rows = DATA.map(e => { const st = stateOf(e);
+    return el("tr", {}, el("td", {}, showWords ? el("span", {class: "phrase"}, e.headword) : el("span", {class: "explain"}, "🔒 hidden")),
+      el("td", {}, e.added), el("td", {}, curve[e.key] ? nextStep(st) : "not started"), el("td", {}, st.due < today() ? "today (overdue)" : st.due === today() ? "today" : nice(st.due)),
+      el("td", {}, st.passes + " / " + st.fails)); });
+  main.append(el("div", {class: "card"}, el("table", {class: "words"},
+    el("tr", {}, ["Word", "Added", "Next step", "Next review", "Passed / failed"].map(h => el("th", {}, h))), rows)));
+  const imp = el("input", {type: "file", accept: ".json", class: "hidden", onchange: ev => {
+    const f = ev.target.files[0]; if (!f) return;
+    f.text().then(t => { const j = JSON.parse(t); curve = j.curve || {}; day = j.day && j.day.date === today() ? j.day : {date: today(), results: {}}; notes = j.notes || notes; noteDays = j.noteDays || noteDays; localStorage.setItem(NOTEDAY_KEY, JSON.stringify(noteDays)); sent = j.sent || sent; mistakes = j.mistakes || mistakes; localStorage.setItem(LOG_KEY, JSON.stringify(mistakes)); localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); saveSent(); saveCurve(); saveDay(); show("W"); });
+  }});
+  main.append(el("h2", {}, "Backup"), el("div", {class: "row"},
+    el("button", {class: "btn", onclick: () => {
+      const blob = new Blob([JSON.stringify({curve, day, notes, noteDays, sent, mistakes, saved: new Date().toISOString()}, null, 1)], {type: "application/json"});
+      el("a", {href: URL.createObjectURL(blob), download: "ENG-progress-" + today() + ".json"}).click();
+    }}, "⬇ Back up my progress"), el("button", {class: "btn", onclick: () => imp.click()}, "⬆ Restore from backup"), imp),
+    el("p", {class: "hint"}, "Progress is saved in this browser. Back it up now and then."), SR ? langPicker() : null);
+}
+
+function show(id) {
+  const main = document.getElementById("main");
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.id === id));
+  main.replaceChildren();
+  if (id === "T") todayView(main); else if (id === "M") mistakesView(main); else wordsView(main);
+  document.getElementById("overall").textContent = dueToday().filter(stillOpen).length + " words to test today";
+  scrollTo(0, 0);
+}
+document.getElementById("tabs").append(...[["T", "Today"], ["M", "Mistakes"], ["W", "My words"]].map(([id, n]) => el("button", {"data-id": id, onclick: () => show(id)}, n)));
+if (sessionStorage.getItem("eng-flash")) { flash = sessionStorage.getItem("eng-flash").replace(/^✓ /, ""); sessionStorage.removeItem("eng-flash"); }
+if (MOBILE && window.PACK.progress && localStorage.getItem(SKEY + "-merged") !== window.PACK.built) {
+  const n = mergeProgress(window.PACK.progress); localStorage.setItem(SKEY + "-merged", window.PACK.built);
+  sessionStorage.setItem("eng-flash", "✓ New test loaded. Merged the laptop's progress (" + n + " changes)."); location.reload();
+} else show("T");
+// a new day starts while the page is open
+setInterval(() => { if (day.date !== today()) { day = {date: today(), results: {}}; saveDay(); if (!document.querySelector(".card.big")) show("T"); } }, 60000);
+
+</script>
+<script>
+// iPhone app loader (added to mobile/index.html by build_daily.py). The page holds code only. The words and the
+// laptop's progress come from ENG-mobile-test.json (made on the laptop, sent by Slack). It is kept in this phone's
+// IndexedDB until the next file is loaded, so the Files copy can be deleted after loading.
+(function () {
+  const open = () => new Promise((ok, no) => {
+    const r = indexedDB.open("eng-mobile", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("kv");
+    r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+  });
+  const idb = async (mode, fn) => { const db = await open(); return new Promise((ok, no) => {
+    const r = fn(db.transaction("kv", mode).objectStore("kv")); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); };
+  window.savePack = p => idb("readwrite", s => s.put(p, "pack"));
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});  // works offline after the first visit
+  function start(pack) {
+    window.PACK = pack;
+    const s = document.createElement("script");
+    s.textContent = document.getElementById("app").textContent;
+    document.body.append(s);
+  }
+  function welcome(msg) {
+    const main = document.getElementById("main");
+    const inp = document.createElement("input"); inp.type = "file"; inp.style.display = "none";
+    inp.onchange = async () => {
+      const f = inp.files[0]; if (!f) return;
+      try {
+        const j = JSON.parse(await f.text());
+        if (j.kind !== "eng-pack") throw new Error("not a test file");
+        await window.savePack(j); location.reload();
+      } catch (err) { welcome("⚠ " + f.name + " is not an ENG test file (" + err.message + "). Pick ENG-mobile-test.json."); }
+    };
+    main.innerHTML = '<h2>Welcome</h2><div class="card"><p>On the laptop: open ENG Tests, tap <b>⬇ Make iPhone test file</b> and send ' +
+      '<b>ENG-mobile-test.json</b> to yourself on Slack. Here: open it in Slack, Share → <b>Save to Files</b>, then load it.</p>' +
+      (msg ? '<p class="fb bad"></p>' : '') + '<button class="btn primary">⬆ Load test file</button></div>';
+    if (msg) main.querySelector(".fb").textContent = msg;
+    main.querySelector("button").onclick = () => inp.click();
+    main.append(inp);
+  }
+  idb("readonly", s => s.get("pack")).then(p => p ? start(p) : welcome()).catch(err => welcome("⚠ Could not open this phone's storage: " + err.message));
+})();
+</script>
+</body>
+</html>
