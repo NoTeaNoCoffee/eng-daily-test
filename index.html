@@ -167,6 +167,17 @@
   table.gtable { border-collapse:collapse; align-self:center; font-size:18px; }
   table.gtable td { padding:6px 14px; border-bottom:1px solid var(--line); text-align:left; }
   td.gword { font-weight:700; cursor:pointer; white-space:nowrap; }
+  /* phone (user, 2026-12-08): long phrases spilled out of the Test 6 group card; stack each row instead:
+     the phrase on its own line (wraps), then 中文 · part of speech under it */
+  @media (max-width: 600px) {
+    .wcard { padding:20px 16px; }
+    table.gtable, table.gtable tbody { display:block; width:100%; font-size:17px; }
+    table.gtable tr { display:block; padding:10px 2px; border-bottom:1px solid var(--line); }
+    table.gtable td { display:inline; padding:0; border:0; overflow-wrap:anywhere; }
+    table.gtable td.gword { display:block; white-space:normal; margin-bottom:2px; }
+    table.gtable td.wpos:not(:empty)::before { content:" · "; }
+    table.gtable td:not(.gword) { font-size:15px; }
+  }
   table.mlog td { vertical-align:top; } td.bad-ans { color:#c00; text-decoration:line-through; }
   .mynote-box { align-self:stretch; margin-top:16px; }
   textarea.mynote { width:100%; box-sizing:border-box; font:inherit; font-size:15px; border:1px dashed #c9ced6; border-radius:10px;
@@ -214,7 +225,7 @@ const NEAR = PACK.near;  // near-synonym pairs, never each other's wrong option 
 const GROUPS = PACK.groups;  // Test 6 · Word groups: [{id, topic, note, words: [keys], items: [{answer, sentence, form, why}]}]
 const NO_ZH = PACK.noZh;  // 例句 without a Chinese translation (no Test 2 card until one is added)
 const BUILT = PACK.built;  // when the laptop built this test
-const APP = "71ea0d7900";  // version of this page's code (the iPhone app warns when the test file was made by newer code)
+const APP = "5929f03f04";  // version of this page's code (the iPhone app warns when the test file was made by newer code)
 const MOBILE = true;  // true in the iPhone app: the words come from the test file made on the laptop (window.PACK)
 const SPEECH_FIX_RAW = PACK.speechFix;
 const LET = "ABCDEFGHIJKLMNOP";
@@ -648,7 +659,9 @@ function noteBox(id) {
 function meaningOf(e) {  // the word's meanings as one short option: its 中文 labels, else its first English meaning
   if (e.zh2en) return e.headword.replace(/[（(]([^）)]*)[）)]/g, "$1")  // 中翻英: the Chinese on the card, without "x4", "的5种说法"
     .replace(/\s*(的)?\s*[0-9一二三四五六七八九十]+\s*种(说法|表达)/g, "").replace(/\s*[x×]\s*\d+\s*$/i, "").replace(/^会议中/, "会议中：").trim();
-  const zh = [...new Set(e.senses.map(s => s.zh).filter(Boolean))].join("；");
+  // English in brackets ("感情上的（sentimental value …）") would give the answer away: left out of the option
+  const w = e.say.toLowerCase().split(/[\s(]/)[0];
+  const zh = [...new Set(e.senses.map(s => s.zh.replace(/\s*[（(]([^）)]*)[）)]/g, (m, x) => x.toLowerCase().includes(w) ? "" : m)).filter(Boolean))].join("；");
   const t = zh || (e.senses.find(s => s.def) || {}).def || "";
   return t.length > 60 ? t.slice(0, 58) + "…" : t;
 }
