@@ -225,7 +225,7 @@ const NEAR = PACK.near;  // near-synonym pairs, never each other's wrong option 
 const GROUPS = PACK.groups;  // Test 6 · Word groups: [{id, topic, note, words: [keys], items: [{answer, sentence, form, why}]}]
 const NO_ZH = PACK.noZh;  // 例句 without a Chinese translation (no Test 2 card until one is added)
 const BUILT = PACK.built;  // when the laptop built this test
-const APP = "5929f03f04";  // version of this page's code (the iPhone app warns when the test file was made by newer code)
+const APP = "0b0432665a";  // version of this page's code (the iPhone app warns when the test file was made by newer code)
 const MOBILE = true;  // true in the iPhone app: the words come from the test file made on the laptop (window.PACK)
 const SPEECH_FIX_RAW = PACK.speechFix;
 const LET = "ABCDEFGHIJKLMNOP";
@@ -1104,7 +1104,7 @@ function syncBox() {
   if (MOBILE) return el("div", {class: "note"}, "📱 Test file from the laptop, " + when + ". ",
     el("button", {class: "btn", onclick: openFile}, "⬆ Load new test"), " ",
     el("button", {class: "btn", onclick: sendProgress}, "📤 Send progress"),
-    window.PACK && window.PACK.app && window.PACK.app !== APP ? el("div", {}, "⚠ This test file was made by a newer version of the test. If something looks wrong, ask Claude on the laptop to update the iPhone app.") : null);
+    window.PACK && window.PACK.app && window.PACK.app !== APP ? el("div", {}, "ℹ The app was updated after this test file was made. It still works; the next test file from the laptop clears this note.") : null);
   return el("div", {class: "note"}, "📱 iPhone: ",
     el("button", {class: "btn", onclick: makePack}, "⬇ Make iPhone test file"), " ",
     el("button", {class: "btn", onclick: openFile}, "📥 Load iPhone progress"),
